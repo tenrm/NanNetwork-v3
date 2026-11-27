@@ -583,7 +583,7 @@ const secName = k => T('sec_' + k), otName = k => T('ot_' + (k || '')), stName =
 
 /* ---------- state ---------- */
 const S = {mode:'local', canWrite:true, projects:[], pid:null, nodes:[], links:[], sel:null,
-  tool:'select', connectFrom:null, hover:null, minW:1, sizeBy:'degree', search:'', tmpA:{},
+  tool:'select', connectFrom:null, hover:null, minW:1, sizeBy:'btw', search:'', tmpA:{},
   addType:'issue', loaded:false, focus:new Set(), vis:null, view:'ring', lblMode:'auto', secFilter:'', rawNodes:[], rawLinks:[], invOnly:false, showInvitees:false, showInvLinks:true, basemap:'topo', colorMode:'otype', review:{}, zk:1, vb:null, user:null, panelDirty:false};
 let STORE = null, M = {adj:{},deg:{},str:{},bc:{},cl:{},comp:0}, POS = {};
 let unsubN = null, unsubL = null, unsubR = null;
@@ -933,7 +933,8 @@ function computeMetrics(){
   const seen = new Set(); let comp = 0;
   V.forEach(v => { if (seen.has(v)) return; comp++; const q = [v]; seen.add(v); while (q.length){ const x = q.pop(); adj[x].forEach(y => { if (!seen.has(y)){ seen.add(y); q.push(y); } }); } });
   M = {adj, deg, str, bc, cl, comp};
-  LRANK = {}; S.nodes.filter(n => n.type === 'org').sort((a, b) => (str[b.id] || 0) - (str[a.id] || 0) || (deg[b.id] || 0) - (deg[a.id] || 0)).forEach((n, i) => { LRANK[n.id] = i; });
+  const rk = S.sizeBy === 'btw' ? bc : str;
+  LRANK = {}; S.nodes.filter(n => n.type === 'org').sort((a, b) => (rk[b.id] || 0) - (rk[a.id] || 0) || (str[b.id] || 0) - (str[a.id] || 0) || (deg[b.id] || 0) - (deg[a.id] || 0)).forEach((n, i) => { LRANK[n.id] = i; });
   buildSecMap();
 }
 // shared analysis used by the panel, the Excel workbook and the report
@@ -1379,7 +1380,7 @@ const MDRAG = d3.drag()
 const BASEMAPS = {
   voyager:{url:(z, x, y) => 'https://' + 'abc'[(x + y) % 3] + '.tile.openstreetmap.fr/hot/' + z + '/' + x + '/' + y + '.png', max:19, retina:false, attr:'© OpenStreetMap contributors · style HOT / OSM France', dark:false},
   positron:{url:(z, x, y) => 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/' + z + '/' + y + '/' + x, max:16, retina:false, attr:'© Esri, HERE, Garmin, © OpenStreetMap contributors', dark:false},
-  topo:{url:(z, x, y) => 'https://' + 'abc'[(x + y) % 3] + '.tile.opentopomap.org/' + z + '/' + x + '/' + y + '.png', max:17, retina:false, attr:'© OpenStreetMap contributors, SRTM · style © OpenTopoMap (CC-BY-SA)', dark:false},
+  topo:{url:(z, x, y) => 'https://' + 'abc'[(x + y) % 3] + '.tile.opentopomap.org/' + z + '/' + x + '/' + y + '.png', max:17, retina:false, attr:'© OpenStreetMap contributors, SRTM · style © OpenTopoMap (CC-BY-SA)', dark:false, op:0.4},
   sat:{url:(z, x, y) => 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/' + z + '/' + y + '/' + x, max:18, retina:false, attr:'Imagery © Esri, Maxar, Earthstar Geographics', dark:true}
 };
 let TILE_RAF = 0;
@@ -1395,7 +1396,7 @@ function bmStyle(){
   mBase.select('g.tamlbl').selectAll('text').attr('fill', dk ? '#f3efe8' : '#8f826e');
   mBase.select('text.mp-laos').attr('fill', dk ? '#f3efe8' : '#c3b9aa');
   mBase.select('text.mp-src').text(T('mp_src') + (on ? ' · ' + B.attr : ''));
-  mBase.select('g.tiles').style('display', on ? null : 'none');
+  mBase.select('g.tiles').style('display', on ? null : 'none').style('opacity', on && B.op ? B.op : 1);
   if (on) updateTiles(); else mBase.select('g.tiles').selectAll('*').remove();
 }
 function updateTiles(){
@@ -2870,7 +2871,8 @@ function bindUI(){
   $('#search').onfocus = () => renderSearchRes();
   $('#search').onblur = () => setTimeout(() => { $('#searchRes').style.display = 'none'; }, 200);
   $('#minW').oninput = e => { S.minW = +e.target.value; $('#minWv').textContent = S.minW; renderGraph(); };
-  $('#sizeBy').onchange = e => { S.sizeBy = e.target.value; renderGraph(); };
+  $('#sizeBy').value = S.sizeBy;
+  $('#sizeBy').onchange = e => { S.sizeBy = e.target.value; computeMetrics(); CKEY = ''; MKEY = ''; renderGraph(); };
   $('#autoLayout').onclick = async () => {
     if (!S.canWrite){ unlockDialog(); return; }
     const fixed = S.nodes.filter(n => typeof n.a === 'number');
