@@ -1,5 +1,5 @@
 {
- "seedVersion": "2026-11-28-v3e",
+ "seedVersion": "2026-11-28-v3f",
  "format": "nannetwork-v1",
  "projects": [
   {
@@ -4215,6 +4215,14 @@
    "date": "",
    "read": "ข้อความย่อผลค้นหา",
    "supports": "บทบาทกลุ่มเยาวชน สสย. (สื่อสร้างสรรค์ สุขภาวะ)"
+  },
+  "SRC39": {
+   "title": "ข้อมูลจากผู้ดูแลโครงการ: IRD (ฝรั่งเศส) มีบทบาทวิจัยและพัฒนา ร่วมกับจุฬาลงกรณ์มหาวิทยาลัย และมหาวิทยาลัยเกษตรศาสตร์",
+   "publisher": "ผู้ดูแลข้อมูล Nan Network",
+   "url": "",
+   "date": "2569-11-28",
+   "read": "แจ้งโดยตรง",
+   "supports": "หน่วยงาน IRD, จุฬาฯ, ม.เกษตรศาสตร์ และเส้นเชื่อมระหว่างกัน"
   }
  },
  "forumBase": {
@@ -8275,6 +8283,72 @@
     "invN": 1,
     "a": null,
     "created": 1764300000140
+   },
+   {
+    "id": "X_IRD",
+    "name": "สถาบันวิจัยเพื่อการพัฒนา ประเทศฝรั่งเศส (IRD)",
+    "name_en": "IRD – French National Research Institute for Sustainable Development",
+    "otype": "academic",
+    "country": "FR",
+    "sectors": [
+     "env",
+     "agri"
+    ],
+    "area": "ฝรั่งเศส",
+    "role": "บทบาทวิจัยและพัฒนา — ทำงานร่วมกับจุฬาลงกรณ์มหาวิทยาลัย และมหาวิทยาลัยเกษตรศาสตร์",
+    "role_en": "Research and development — works with Chulalongkorn University and Kasetsart University",
+    "type": "org",
+    "level": "",
+    "status": "confirmed_org",
+    "evidence": "SRC39",
+    "group": "",
+    "note": "เพิ่มโดยผู้ดูแลข้อมูล 28 พ.ย. 2569 · ด้าน: จัดโดยประเมิน — ตรวจสอบ",
+    "a": null,
+    "created": 1764300000141
+   },
+   {
+    "id": "X_CU",
+    "name": "จุฬาลงกรณ์มหาวิทยาลัย",
+    "name_en": "Chulalongkorn University",
+    "otype": "academic",
+    "country": "TH",
+    "sectors": [
+     "env",
+     "agri"
+    ],
+    "area": "กรุงเทพฯ",
+    "role": "มหาวิทยาลัย — ภาคีวิจัยและพัฒนากับ IRD ฝรั่งเศส",
+    "role_en": "University — research and development partner of IRD",
+    "type": "org",
+    "level": "",
+    "status": "confirmed_org",
+    "evidence": "SRC39",
+    "group": "",
+    "note": "เพิ่มโดยผู้ดูแลข้อมูล 28 พ.ย. 2569 · ด้าน: จัดโดยประเมิน — ตรวจสอบ",
+    "a": null,
+    "created": 1764300000142
+   },
+   {
+    "id": "X_KU",
+    "name": "มหาวิทยาลัยเกษตรศาสตร์",
+    "name_en": "Kasetsart University",
+    "otype": "academic",
+    "country": "TH",
+    "sectors": [
+     "agri",
+     "env"
+    ],
+    "area": "กรุงเทพฯ",
+    "role": "มหาวิทยาลัย — ภาคีวิจัยและพัฒนากับ IRD ฝรั่งเศส",
+    "role_en": "University — research and development partner of IRD",
+    "type": "org",
+    "level": "",
+    "status": "confirmed_org",
+    "evidence": "SRC39",
+    "group": "",
+    "note": "เพิ่มโดยผู้ดูแลข้อมูล 28 พ.ย. 2569 · ด้าน: จัดโดยประเมิน — ตรวจสอบ",
+    "a": null,
+    "created": 1764300000143
    }
   ],
   "links": [
@@ -11688,6 +11762,26 @@
     "evidence": "SRC36",
     "created": 1764300000000,
     "kind": "invite"
+   },
+   {
+    "id": "LXb2d007fc",
+    "s": "X_IRD",
+    "t": "X_CU",
+    "w": 4,
+    "label": "ความร่วมมือวิจัยและพัฒนา",
+    "status": "confirmed_org",
+    "evidence": "SRC39",
+    "created": 1764300000144
+   },
+   {
+    "id": "LX9b2a29e9",
+    "s": "X_IRD",
+    "t": "X_KU",
+    "w": 4,
+    "label": "ความร่วมมือวิจัยและพัฒนา",
+    "status": "confirmed_org",
+    "evidence": "SRC39",
+    "created": 1764300000144
    }
   ]
  }
