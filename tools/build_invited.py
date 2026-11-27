@@ -187,13 +187,35 @@ for name, g in groups.items():
         new_links.append(link('LP' + hid(pid), pid, nid, 'ผู้ได้รับเชิญ (น่านฟอรั่ม 2569)', 'confirmed_doc', 3))
         people_stats['named'] += 1
 
+# ---- organisations added by the data maintainer (PD, 28 พ.ย. 2569) ----
+EXTRA_ORGS = [
+  {'id': 'X_IRD', 'name': 'สถาบันวิจัยเพื่อการพัฒนา ประเทศฝรั่งเศส (IRD)', 'name_en': 'IRD – French National Research Institute for Sustainable Development',
+   'otype': 'academic', 'country': 'FR', 'sectors': ['env', 'agri'], 'area': 'ฝรั่งเศส',
+   'role': 'บทบาทวิจัยและพัฒนา — ทำงานร่วมกับจุฬาลงกรณ์มหาวิทยาลัย และมหาวิทยาลัยเกษตรศาสตร์',
+   'role_en': 'Research and development — works with Chulalongkorn University and Kasetsart University'},
+  {'id': 'X_CU', 'name': 'จุฬาลงกรณ์มหาวิทยาลัย', 'name_en': 'Chulalongkorn University',
+   'otype': 'academic', 'country': 'TH', 'sectors': ['env', 'agri'], 'area': 'กรุงเทพฯ',
+   'role': 'มหาวิทยาลัย — ภาคีวิจัยและพัฒนากับ IRD ฝรั่งเศส', 'role_en': 'University — research and development partner of IRD'},
+  {'id': 'X_KU', 'name': 'มหาวิทยาลัยเกษตรศาสตร์', 'name_en': 'Kasetsart University',
+   'otype': 'academic', 'country': 'TH', 'sectors': ['agri', 'env'], 'area': 'กรุงเทพฯ',
+   'role': 'มหาวิทยาลัย — ภาคีวิจัยและพัฒนากับ IRD ฝรั่งเศส', 'role_en': 'University — research and development partner of IRD'},
+]
+EXTRA_LINKS = [('X_IRD', 'X_CU', 'ความร่วมมือวิจัยและพัฒนา'), ('X_IRD', 'X_KU', 'ความร่วมมือวิจัยและพัฒนา')]
+for o in EXTRA_ORGS:
+    new_nodes.append(dict(o, type='org', level='', status='confirmed_org', evidence='SRC39', group='',
+        note='เพิ่มโดยผู้ดูแลข้อมูล 28 พ.ย. 2569 · ด้าน: จัดโดยประเมิน — ตรวจสอบ', a=None, created=ts)); ts += 1
+for s_, t_, lb in EXTRA_LINKS:
+    new_links.append({'id': 'LX' + hid(s_ + t_), 's': s_, 't': t_, 'w': 4, 'label': lb, 'status': 'confirmed_org', 'evidence': 'SRC39', 'created': ts})
+dj['sources']['SRC39'] = {'title': 'ข้อมูลจากผู้ดูแลโครงการ: IRD (ฝรั่งเศส) มีบทบาทวิจัยและพัฒนา ร่วมกับจุฬาลงกรณ์มหาวิทยาลัย และมหาวิทยาลัยเกษตรศาสตร์', 'publisher': 'ผู้ดูแลข้อมูล Nan Network',
+    'url': '', 'date': '2569-11-28', 'read': 'แจ้งโดยตรง', 'supports': 'หน่วยงาน IRD, จุฬาฯ, ม.เกษตรศาสตร์ และเส้นเชื่อมระหว่างกัน'}
+
 import sector_fix
 print('sector-assessed', sector_fix.apply(new_nodes, dj['sources']))
 forum = {'name': 'น่านฟอรั่ม 2569 (สืบค้น + ผู้ได้รับเชิญ)', 'nodes': base_nodes + new_nodes, 'links': base_links + new_links}
 dj['forumBase'] = forum
 dj['sources']['SRC36'] = {'title': 'รายชื่อผู้ได้รับเชิญเข้าร่วมน่านฟอรั่ม 28 พ.ย. 2569 (ไฟล์ผู้จัด: คอลัมน์หน่วยงาน ชื่อ-สกุล ภาคส่วน)', 'publisher': 'ทีมผู้จัดน่านฟอรั่ม',
     'url': '', 'date': '2569-11-28', 'read': 'ข้อมูลภายใน (ไม่เผยแพร่เบอร์โทร)', 'supports': 'หน่วยงานและภาคส่วนของผู้ได้รับเชิญ; ชื่อบุคคลเฉพาะผู้ใหญ่ที่ระบุชื่อ (ซ่อนเป็นค่าเริ่มต้น)'}
-dj['seedVersion'] = '2026-11-28-v3e'
+dj['seedVersion'] = '2026-11-28-v3f'
 json.dump(dj, open(ROOT + 'data.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 inv_orgs = [n for n in new_nodes if n['type'] == 'org']
 print('groups', len(groups), 'new orgs', len(inv_orgs), 'merged', sum(1 for n in base_nodes if n.get('invited')), 'people', dict(people_stats), 'skipped blank C rows', skipped_blank)
