@@ -584,7 +584,7 @@ const secName = k => T('sec_' + k), otName = k => T('ot_' + (k || '')), stName =
 /* ---------- state ---------- */
 const S = {mode:'local', canWrite:true, projects:[], pid:null, nodes:[], links:[], sel:null,
   tool:'select', connectFrom:null, hover:null, minW:1, sizeBy:'degree', search:'', tmpA:{},
-  addType:'issue', loaded:false, focus:new Set(), vis:null, view:'ring', lblMode:'auto', secFilter:'', rawNodes:[], rawLinks:[], invOnly:false, showInvitees:false, showInvLinks:true, basemap:'', colorMode:'otype', review:{}, zk:1, vb:null, user:null, panelDirty:false};
+  addType:'issue', loaded:false, focus:new Set(), vis:null, view:'ring', lblMode:'auto', secFilter:'', rawNodes:[], rawLinks:[], invOnly:false, showInvitees:false, showInvLinks:true, basemap:'topo', colorMode:'otype', review:{}, zk:1, vb:null, user:null, panelDirty:false};
 let STORE = null, M = {adj:{},deg:{},str:{},bc:{},cl:{},comp:0}, POS = {};
 let unsubN = null, unsubL = null, unsubR = null;
 
@@ -713,7 +713,7 @@ async function init(){
   try { const sf = localStorage.getItem('nannetwork-v3-sec'); if (sf && (sf === '@group' || SECTORS.some(x => x.k === sf))) S.secFilter = sf;
     const cm = localStorage.getItem('nannetwork-v3-color'); if (cm === 'group') S.colorMode = 'group';
     if (localStorage.getItem('nannetwork-v3-invl') === '0') S.showInvLinks = false;
-    const bm = localStorage.getItem('nannetwork-v3-bm'); if (bm && BASEMAPS[bm]) S.basemap = bm; } catch(e){}
+    const bm = localStorage.getItem('nannetwork-v3-bm'); if (bm === 'flat') S.basemap = ''; else if (bm && BASEMAPS[bm]) S.basemap = bm; } catch(e){}
   bindUI(); setupSvg(); applyLang(); fillClusterSel();
   try { const v = localStorage.getItem('nannetwork-v3-view'); if (v !== 'ring') setView(['map', 'world'].includes(v) ? v : 'cluster'); } catch(e){ setView('cluster'); }
   if (window.claude && typeof window.claude.use === 'function'){
@@ -1430,7 +1430,7 @@ function drawTiles(){
 }
 function setBasemap(v){
   S.basemap = BASEMAPS[v] ? v : '';
-  try { localStorage.setItem('nannetwork-v3-bm', S.basemap); } catch(e){}
+  try { localStorage.setItem('nannetwork-v3-bm', S.basemap || 'flat'); } catch(e){}
   mBase.select('g.tiles').selectAll('*').remove();
   if (S.view === 'map' && MPROJ) bmStyle();
 }
