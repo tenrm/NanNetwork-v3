@@ -1363,8 +1363,8 @@ const MDRAG = d3.drag()
   .on('drag', (e, d) => { const [x, y] = d3.pointer(e, gZoom.node()); MPOS[d.id] = {x, y}; d._mv = true; hideTip(); renderMap(true); });
 /* ---------- basemap tiles under the Nan map (optional) ---------- */
 const BASEMAPS = {
-  voyager:{url:(z, x, y, r) => 'https://' + 'abcd'[(x + y) % 4] + '.basemaps.cartocdn.com/rastertiles/voyager/' + z + '/' + x + '/' + y + r + '.png', max:19, retina:true, attr:'© OpenStreetMap contributors © CARTO', dark:false},
-  positron:{url:(z, x, y, r) => 'https://' + 'abcd'[(x + y) % 4] + '.basemaps.cartocdn.com/light_all/' + z + '/' + x + '/' + y + r + '.png', max:19, retina:true, attr:'© OpenStreetMap contributors © CARTO', dark:false},
+  voyager:{url:(z, x, y) => 'https://' + 'abc'[(x + y) % 3] + '.tile.openstreetmap.fr/hot/' + z + '/' + x + '/' + y + '.png', max:19, retina:false, attr:'© OpenStreetMap contributors · style HOT / OSM France', dark:false},
+  positron:{url:(z, x, y) => 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/' + z + '/' + y + '/' + x, max:16, retina:false, attr:'© Esri, HERE, Garmin, © OpenStreetMap contributors', dark:false},
   topo:{url:(z, x, y) => 'https://' + 'abc'[(x + y) % 3] + '.tile.opentopomap.org/' + z + '/' + x + '/' + y + '.png', max:17, retina:false, attr:'© OpenStreetMap contributors, SRTM · style © OpenTopoMap (CC-BY-SA)', dark:false},
   sat:{url:(z, x, y) => 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/' + z + '/' + y + '/' + x, max:18, retina:false, attr:'Imagery © Esri, Maxar, Earthstar Geographics', dark:true}
 };
