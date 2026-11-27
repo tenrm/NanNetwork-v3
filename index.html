@@ -166,8 +166,51 @@ svg text{font-family:"IBM Plex Sans Thai",system-ui,sans-serif}
 .halo{paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round}
 .node{cursor:pointer}
 .link{fill:none;stroke:var(--link);stroke-linecap:round;transition:opacity .15s}
+.link.inv{stroke:#c9b48f;stroke-dasharray:2 4}
+.rvi{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px;background:#fff}
+.rvi.done{background:#f8faf7}
+.rvh{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.rvh .rvn{font-weight:600;color:var(--ink);text-decoration:none;margin-right:4px}
+.rvh .rvn:hover{text-decoration:underline}
+.rvt{font-size:11px;border-radius:999px;padding:0 7px;background:#f1ece4;color:#6b5a3d}
+.rvt.rv-dup{background:#fde7d3;color:#9a3412}.rvt.rv-role{background:#e9e3f7;color:#5b21b6}.rvt.rv-sec{background:#e3f0e8;color:#166534}
+.rvb{font-size:11.5px;border-radius:999px;padding:0 8px;color:#fff}.rvb.ok{background:#15803d}.rvb.m{background:#7c3aed}
+.rvx{font-size:12.5px;color:var(--muted);margin:4px 0;line-height:1.45}
+.rva{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.rva .btn{font-size:12px;padding:3px 8px}
+@keyframes npulse{0%,100%{stroke-opacity:1;stroke-width:3px}50%{stroke-opacity:.15;stroke-width:9px}}
+.node.recent .body{stroke:#ef4444 !important;animation:npulse 1.5s ease-in-out infinite}
+#presBar{display:none;position:absolute;top:12px;right:12px;z-index:6;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:16px;padding:12px 14px;width:230px;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.08)}
+#presBar .pt{font-weight:700;font-size:15px;line-height:1.35}
+#presBar .pn b{display:block;font-size:40px;line-height:1.1;color:#1f5f3c;margin-top:6px}
+#presBar .pn span{font-size:13px;color:var(--muted)}
+#presBar .pq svg{width:180px;height:180px;margin-top:8px}
+#presBar .ps{font-size:13px;font-weight:600}
+#presBar .pc{display:flex;justify-content:center;gap:6px;margin-top:8px}
+#presBar .pc button{border:1px solid var(--line);background:#fff;border-radius:999px;width:34px;height:30px;cursor:pointer}
+body.present header,body.present aside.left,body.present aside.right,body.present .lblsw,body.present .zoom,body.present #banner,body.present #fbanner{display:none !important}
+body.present main{display:block !important;height:100vh}
+body.present .stage{height:100vh !important;position:relative}
+body.present #presBar{display:block}
+body.present #toast{font-size:20px;padding:12px 22px;bottom:30px}
 .linkhit{fill:none;stroke:transparent;stroke-width:14;cursor:pointer}
 footer{display:none}
+@media (max-width:700px){
+  header{flex-wrap:wrap;gap:6px;padding:8px 10px}
+  header .brand span{display:none}
+  .proj select{min-width:0;max-width:62vw}
+  .viewsw{left:8px;right:8px;top:8px;overflow-x:auto}
+  .viewsw button,.viewsw select.vsel{padding:5px 7px;font-size:11.5px;white-space:nowrap}
+  .viewsw select.vsel{max-width:118px}
+  .lblsw{display:flex !important;flex-wrap:nowrap;overflow-x:auto;left:8px;right:8px;top:44px;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+  .lblsw>*{flex:none}
+  .lblsw select{max-width:46vw;font-size:11.5px}
+  .tbtn{font-size:11.5px;padding:3px 8px;white-space:nowrap}
+  #status{font-size:11px}
+  .ckey{max-width:calc(100% - 24px);max-height:28vh;overflow:auto;font-size:11px}
+  .zoom{top:auto !important;bottom:12px;right:8px}
+  #presBtn{display:none}
+}
 @media (max-width:980px){
   main{grid-template-columns:1fr;height:auto}
   .stage{height:72vh;order:-1}
@@ -184,12 +227,12 @@ footer{display:none}
 .viewsw select.vsel{border:0;border-radius:0;background:#fff;color:var(--muted);font-size:12.5px;padding:5px 26px 5px 12px;cursor:pointer;width:auto;max-width:210px;appearance:auto}
 .viewsw select.vsel.on{background:#3d3a35;color:#fff}
 .viewsw select.vsel option{background:#fff;color:#2d2a26}
-.lblsw{position:absolute;top:10px;display:none;z-index:3;right:70px}
+.lblsw{position:absolute;top:46px;left:12px;right:60px;display:none;z-index:3}
 .lblsw>*{margin:0 4px 4px 0;vertical-align:middle}
 .lblsw select{width:auto;padding:4px 8px;font-size:12px;border-radius:999px}
 .tbtn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer;color:#3d3a35}
 .tbtn.on{background:#1f5f3c;color:#fff;border-color:#1f5f3c}
-.key{top:48px !important}
+.key{top:84px !important}
 .ckey{left:12px;bottom:12px;background:rgba(255,255,255,.93);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:11.5px;max-width:330px;display:none;line-height:1.55}
 .ckey b{font-size:11.5px}
 .ckey summary{cursor:pointer;list-style:revert}
@@ -231,6 +274,7 @@ footer{display:none}
   <div class="spacer"></div>
   <div class="lang" role="group" aria-label="Language"><button data-lang="th">ไทย</button><button data-lang="en">EN</button></div>
   <span class="pill" id="feedChip" style="display:none"></span>
+  <button class="btn sm" id="presBtn" data-t="presBtn" data-tt="presTT"></button>
   <span class="pill off" id="status">…</span>
   <button class="btn sm" id="authBtn" style="display:none"></button>
 </header>
@@ -286,6 +330,8 @@ footer{display:none}
         <button class="btn wide" id="dlReport"><b data-t="dlReport"></b><small data-t="dlReportSub"></small></button>
         <button class="btn" id="dlPng"><b>PNG</b><small data-t="dlImg"></small></button>
         <button class="btn" id="dlSvg"><b>SVG</b><small data-t="dlVec"></small></button>
+        <button class="btn wide edit-only" id="snapBtn"><b data-t="sn_btn"></b><small data-t="sn_sub"></small></button>
+        <button class="btn wide" id="cmpBtn"><b data-t="cmp_btn"></b><small data-t="cmp_sub"></small></button>
       </div>
       <p class="hint" data-t="dlHint"></p>
     </div>
@@ -304,6 +350,7 @@ footer{display:none}
       <div class="row" style="margin-top:0">
         <button class="btn sm" id="expJson" data-t="expJson"></button>
         <button class="btn sm edit-only" id="impJson" data-t="impJson"></button>
+        <button class="btn sm" id="seedFb" data-t="importSeed" style="display:none"></button>
       </div>
       <input type="file" id="impFile" accept=".json,application/json" style="display:none">
     </div>
@@ -312,7 +359,7 @@ footer{display:none}
   <section class="stage" id="stage">
     <svg id="net" viewBox="-600 -600 1200 1200" preserveAspectRatio="xMidYMid meet" role="img"></svg>
     <div class="viewsw" id="viewSw"><button data-view="ring" class="on" data-t="viewRing"></button><select id="clusterSel" class="vsel" data-view="cluster" title=""></select><button data-view="map" data-t="viewMap"></button><button data-view="world" data-t="viewWorld"></button></div>
-    <div class="lblsw" id="lblSw"><select id="lblMode"><option value="org" data-t="lblOrg"></option><option value="person" data-t="lblPerson"></option><option value="all" data-t="lblAll"></option><option value="none" data-t="lblNone"></option></select><select id="colorMode"><option value="otype" data-t="colOtype"></option><option value="group" data-t="colGroup"></option></select><button class="tbtn" id="invBtn" data-t="invBtn" style="display:none"></button><button class="tbtn" id="invPplBtn" data-t="invPplBtn" style="display:none"></button></div>
+    <div class="lblsw" id="lblSw"><select id="lblMode"><option value="auto" data-t="lblAuto"></option><option value="org" data-t="lblOrg"></option><option value="person" data-t="lblPerson"></option><option value="all" data-t="lblAll"></option><option value="none" data-t="lblNone"></option></select><select id="colorMode"><option value="otype" data-t="colOtype"></option><option value="group" data-t="colGroup"></option></select><button class="tbtn" id="invBtn" data-t="invBtn" style="display:none"></button><button class="tbtn" id="invPplBtn" data-t="invPplBtn" style="display:none"></button><button class="tbtn on" id="invLinkBtn" data-t="invLinkBtn" data-tt="invLinkTT" style="display:none"></button></div>
     <div class="ovl ckey" id="keyCluster"></div>
     <div class="ovl ckey" id="keyMap" style="display:none"></div>
     <div class="ovl ckey" id="keyWorld" style="display:none"></div>
@@ -322,6 +369,7 @@ footer{display:none}
     <div class="banner fb" id="fbanner"></div>
     <div class="empty" id="empty"><div id="emptyBox"></div></div>
     <div id="tip"></div>
+    <div id="presBar"></div>
     <div id="qrOv"><div class="box"><h3 id="qrT"></h3><div id="qrS" style="color:var(--muted);margin-bottom:8px"></div><div id="qrImg"></div><div><a id="qrA" target="_blank" rel="noopener"></a></div><button class="btn" id="qrX" style="margin-top:12px"></button></div></div>
   </section>
 
@@ -330,10 +378,12 @@ footer{display:none}
       <button data-tab="roles" class="sel" data-t="tabRoles"></button>
       <button data-tab="detail" data-t="tabDetail"></button>
       <button data-tab="analysis" data-t="tabAnalysis"></button>
+      <button data-tab="review" data-t="tabReview" style="display:none"></button>
     </div>
     <div class="tab sel" id="tab-roles"></div>
     <div class="tab" id="tab-detail"></div>
     <div class="tab" id="tab-analysis"></div>
+    <div class="tab" id="tab-review"></div>
   </aside>
 </main>
 
@@ -370,6 +420,27 @@ const I18N = {
   w1:['น้อย','Low'], w2:['ค่อนข้างน้อย','Fairly low'], w3:['ปานกลาง','Medium'], w4:['สำคัญ','High'], w5:['สำคัญมาก','Very high'],
   dataTitle:['ข้อมูล (สำรอง/ย้ายระบบ)','Data (backup / transfer)'], expJson:['ส่งออก JSON','Export JSON'], impJson:['นำเข้า JSON','Import JSON'],
   zIn:['ซูมเข้า','Zoom in'], zOut:['ซูมออก','Zoom out'], zFit:['พอดีจอ','Fit'],
+  presBtn:['🖥 นำเสนอ','🖥 Present'], presTT:['โหมดนำเสนอวันงาน: เต็มจอ สลับมุมมองทุก 30 วินาที แสดง QR และหน่วยงานที่เพิ่งตอบ (Esc เพื่อออก)','Event mode: full screen, rotates views every 30 s, shows the QR and newly answering organisations (Esc to exit)'],
+  pr_resp:['คำตอบ · {0} หน่วยงานในแผนภาพ','responses · {0} organisations shown'], pr_orgs:['หน่วยงานในแผนภาพ','organisations shown'], pr_scan:['สแกนเพื่อร่วมตอบแบบสอบถาม','Scan to answer the survey'],
+  fd_newFrom:['มีคำตอบใหม่จาก {0}','New response from {0}'],
+  sn_btn:['📸 บันทึกสถานะเครือข่าย','📸 Save network snapshot'], sn_sub:['เก็บภาพรวม ณ ตอนนี้ไว้เทียบภายหลัง','keep this moment for later comparison'], sn_label:['ตั้งชื่อ snapshot','Snapshot name'], sn_default:['สถานะ ณ {0}','Snapshot {0}'], sn_saved:['บันทึก snapshot แล้ว','Snapshot saved'], sn_del:['ลบ snapshot ที่เลือก','Delete selected snapshot'],
+  cmp_btn:['รายงานก่อน–หลัง','Before / after report'], cmp_sub:['เทียบกับข้อมูลก่อนเวทีหรือ snapshot','compare with the pre-forum base or a snapshot'], cmp_title:['รายงานเปรียบเทียบก่อน–หลัง','Before / after report'],
+  cmp_hint:['เลือกจุดเริ่มต้น แล้วระบบจะเทียบกับเครือข่าย ณ ตอนนี้ (ตามตัวกรองที่เปิดอยู่)','Pick the starting point; it is compared with the network as shown now (current filters apply)'], cmp_from:['เทียบจาก','Compare from'], cmp_go:['สร้างรายงาน (.html)','Create report (.html)'],
+  cmp_none:['ยังไม่มีจุดเปรียบเทียบ — บันทึก snapshot ไว้ก่อน แล้วค่อยสร้างรายงานหลังเวที','No baseline yet — save a snapshot first, then create the report after the forum'], cmp_base:['ข้อมูลฐานก่อนเวที (สืบค้น + รายชื่อเชิญ ยังไม่มีคำตอบแบบสอบถาม)','Pre-forum base (research + invitation list, no survey answers)'],
+  cmp_rTitle:['รายงานเปรียบเทียบเครือข่าย ก่อน–หลัง','Network before / after'], cmp_rSub:['จุดเริ่มต้น: {0} {1}','Baseline: {0} {1}'], cmp_sum:['สรุปการเปลี่ยนแปลง','Summary of change'],
+  cmp_work:['เส้นทำงานร่วมกัน','Working ties'], cmp_wish:['เส้นอยากร่วมงาน','Wished ties'], cmp_data:['เส้นต้องการข้อมูล','Data-need ties'], cmp_note:['ไม่นับเส้นการเชิญ · บุคคลไม่ถูกเก็บใน snapshot (ความเป็นส่วนตัว)','Invitation ties excluded · people are not stored in snapshots (privacy)'],
+  cmp_sec:['หน่วยงานตามด้าน','Organisations by sector'], cmp_before:['ก่อน','Before'], cmp_after:['หลัง','After'], cmp_links:['จำนวนเส้น','Links'],
+  cmp_newOrgs:['หน่วยงานใหม่ ({0})','New organisations ({0})'], cmp_newWork:['ความร่วมมือที่พบใหม่ ({0})','Newly reported collaborations ({0})'], cmp_newWish:['ความร่วมมือที่อยากให้เกิด ({0})','Wished collaborations ({0})'],
+  cmp_newData:['ความต้องการข้อมูล ({0})','Data needs ({0})'], cmp_who:['หน่วยงาน','Organisation'], cmp_withWhom:['อยากร่วมงานกับ','Wants to work with'], cmp_issue:['ประเด็น','Issue'], cmp_needer:['ผู้ต้องการ','Needs'], cmp_provider:['ขอจาก','From'], cmp_what:['ข้อมูล','Data'],
+  cmp_gain:['หน่วยงานที่มีเส้นเชื่อมเพิ่มขึ้นมากที่สุด','Organisations gaining the most ties'], cmp_wasIso:['หน่วยงานที่เคยไม่มีเส้นเชื่อม แล้วมีเส้นแล้ว ({0})','Previously unconnected, now connected ({0})'],
+  tabReview:['ตรวจสอบ','Review'], rv_intro:['รายการที่ควรยืนยัน: ชื่อที่อาจซ้ำ บทบาทที่ไม่แน่ใจ และด้านที่ประเมินไว้ — กด ✓ เมื่อถูกต้อง หรือ ⇢ รวมเข้ากับหน่วยงานที่ซ้ำ (ยกเลิกได้) · ดาวน์โหลดผลเป็น CSV ส่งให้ผู้ดูแลข้อมูล','Items to confirm: possible duplicates, unsure roles and assessed sectors — ✓ when correct, or ⇢ merge into the duplicate (can be undone) · download the decisions as CSV for the data maintainer'],
+  rv_todo:['รอตรวจ','To check'], rv_dup:['อาจซ้ำ','Possible duplicate'], rv_role:['ไม่แน่ใจบทบาท','Unsure role'], rv_sec:['ด้านที่ประเมิน','Assessed sector'], rv_done:['ตรวจแล้ว','Checked'],
+  rv_none:['ไม่มีรายการ','Nothing here'], rv_csv:['ดาวน์โหลดผลตรวจ (.csv)','Download decisions (.csv)'], rv_okBtn:['ถูกต้อง/ไม่ซ้ำ','Correct / not a duplicate'], rv_okd:['ยืนยันแล้ว','Confirmed'],
+  rv_undo:['ยกเลิก','Undo'], rv_mergeTo:['รวมเข้ากับ {0}','Merge into {0}'], rv_mergedTo:['รวมเข้ากับ {0} แล้ว','Merged into {0}'], rv_mergePick:['รวมเข้ากับ…','Merge into…'],
+  rv_mergeTitle:['รวม "{0}" เข้ากับ…','Merge "{0}" into…'], rv_mergeHint:['เลือกหน่วยงานที่เป็นหน่วยงานเดียวกัน — เส้นเชื่อมทั้งหมดจะย้ายไปที่หน่วยงานนั้น และ "{0}" จะถูกซ่อน (ยกเลิกได้ในแท็บตรวจสอบ)','Pick the organisation that is the same — all links move to it and this one is hidden (undo in the Review tab)'],
+  rv_mergePh:['พิมพ์ชื่อเพื่อค้นหา','Type to search'], rv_mergeGo:['รวม','Merge'], rv_mergeNo:['ไม่พบชื่อนี้ — เลือกจากรายการ','Name not found — pick from the list'], rv_mergedT:['รวมแล้ว (ยกเลิกได้ในแท็บตรวจสอบ)','Merged (undo in the Review tab)'],
+  rv_secNow:['ด้านตอนนี้: {0}','Sectors now: {0}'], if_from:['รวมจาก','Merged from'],
+  rv_cName:['หน่วยงาน','Organisation'], rv_cIssue:['ประเด็น','Issue'], rv_cText:['หมายเหตุ','Note'], rv_cDec:['ผลตรวจ','Decision'], rv_cInto:['รวมเข้ากับ','Merged into'], rv_cTime:['เวลา','Time'], rv_cMerge:['รวม','Merge'], rv_cTodo:['รอตรวจ','To check'],
   tabRoles:['บทบาทหน่วยงาน','Org roles'], tabDetail:['รายละเอียด','Details'], tabAnalysis:['วิเคราะห์เครือข่าย','Network analysis'],
   st_loading:['กำลังเชื่อมต่อ…','Connecting…'], st_claude:['ซิงก์เรียลไทม์ (Claude)','Live sync (Claude)'], st_firebase:['ซิงก์เรียลไทม์ (Firebase)','Live sync (Firebase)'], st_local:['โหมดในเครื่อง (เบราว์เซอร์นี้)','Local mode (this browser)'],
   st_ro:[' · ดูอย่างเดียว',' · view only'], st_localTip:['ข้อมูลเก็บในเบราว์เซอร์นี้เท่านั้น — ตั้งค่า Firebase ใน config.js เพื่อให้ทุกคนแก้ไขร่วมกันแบบเรียลไทม์','Data is kept in this browser only — set up Firebase in config.js for shared live editing'],
@@ -441,7 +512,7 @@ const I18N = {
   mp_loading:['กำลังโหลดแผนที่…','Loading map…'], mp_fail:['โหลดแผนที่ไม่สำเร็จ','Could not load the map'], mp_out:['นอกจังหวัด / ระดับประเทศ','Outside Nan / national'], mp_title:['แผนที่เครือข่าย','Network map'],
   mp_prec:['ตำแหน่ง','Location'], mp_p_tam:['ศูนย์กลาง ต.{0} อ.{1} (โดยประมาณ)','Centre of {0} sub-district, {1} (approx.)'], mp_p_amp:['ที่ตั้งอำเภอ{0} (โดยประมาณ)','{0} district seat (approx.)'], mp_p_prov:['ตัวเมืองน่าน (หน่วยงานระดับจังหวัด/ไม่ทราบที่ตั้ง)','Nan town (province-level / location unknown)'], mp_p_out:['นอกจังหวัด หรือไม่ทราบที่ตั้ง','Outside Nan or location unknown'], mp_p_near:['ใกล้หน่วยงานที่สังกัด','Near affiliated organisation'],
   mp_note:['ตำแหน่ง = ศูนย์กลางตำบล/ที่ตั้งอำเภอโดยประมาณ จากช่อง "พื้นที่" หรือชื่อหน่วยงาน · แก้ช่อง "พื้นที่" (เช่น ต.ดู่ใต้ อ.เมืองน่าน) เพื่อย้ายตำแหน่ง','Location = approx. sub-district centre / district seat from the Area field or the name · edit Area (e.g. ต.ดู่ใต้ อ.เมืองน่าน) to move'], mp_src:['ขอบเขตปกครอง: OpenGISData-Thailand','Boundaries: OpenGISData-Thailand'], mp_laos:['สปป.ลาว','Lao PDR'],
-  lblOrg:['แสดงชื่อหน่วยงาน','Org names'], colOtype:['สี: ประเภทหน่วยงาน','Colour: organisation type'], colGroup:['สี: ภาคส่วน (ผู้เข้าร่วม 2569)','Colour: participant group (2569)'], invBtn:['หน่วยงานที่เชิญมาร่วมประชุม ปี 2569','Organisations invited in 2569'], invPplBtn:['👤 รายชื่อผู้ได้รับเชิญ','👤 Invitee names'], grpPending:['รอยืนยัน','Pending'], clGroup:['กลุ่มตามภาคส่วน (ผู้เข้าร่วม 2569)','Groups by participant sector (2569)'], ck_titleG:['สี = ภาคส่วน (ผู้เข้าร่วม 2569)','Colour = participant group (2569)'], if_group:['ภาคส่วน','Group'], if_groupInf:['{0} (จัดจากประเภทหน่วยงาน โดยประมาณ)','{0} (inferred from organisation type)'], if_inv:['ได้รับเชิญ 2569','Invited 2569'], if_invN:['{0} คน','{0} people'], if_country:['ประเทศ','Country'], groupLbl:['ภาคส่วน (ผู้เข้าร่วม 2569)','Participant group (2569)'], countryLbl:['ประเทศ (รหัส 2 ตัว เช่น TH, FR, JP)','Country (2-letter code, e.g. TH, FR, JP)'], lblPerson:['แสดงชื่อบุคคล','People names'], clOnly:['เฉพาะ{0}','Only: {0}'], lblAll:['แสดงชื่อทั้งหมด','All names'], lblNone:['ซ่อนชื่อ','Hide names'],
+  lblAuto:['ชื่อหน่วยงานหลัก (เพิ่มเมื่อซูม)','Key org names (more on zoom)'], lblOrg:['แสดงชื่อหน่วยงานทั้งหมด','All org names'], colOtype:['สี: ประเภทหน่วยงาน','Colour: organisation type'], colGroup:['สี: ภาคส่วน (ผู้เข้าร่วม 2569)','Colour: participant group (2569)'], invBtn:['หน่วยงานที่เชิญมาร่วมประชุม ปี 2569','Organisations invited in 2569'], invPplBtn:['👤 รายชื่อผู้ได้รับเชิญ','👤 Invitee names'], invLinkBtn:['✉️ เส้นการเชิญ','✉️ Invitation ties'], invLinkTT:['แสดง/ซ่อนเส้นการเชิญ (ไม่นับในค่าวิเคราะห์เครือข่าย)','Show/hide invitation ties (not counted in network metrics)'], invLinkTip:['เส้นการเชิญ — ไม่นับในค่าวิเคราะห์เครือข่าย','Invitation tie — not counted in network metrics'], an_invNote:['ไม่นับเส้นการเชิญ {0} เส้นในค่าวิเคราะห์','{0} invitation ties excluded from metrics'], grpPending:['รอยืนยัน','Pending'], clGroup:['กลุ่มตามภาคส่วน (ผู้เข้าร่วม 2569)','Groups by participant sector (2569)'], ck_titleG:['สี = ภาคส่วน (ผู้เข้าร่วม 2569)','Colour = participant group (2569)'], if_group:['ภาคส่วน','Group'], if_groupInf:['{0} (จัดจากประเภทหน่วยงาน โดยประมาณ)','{0} (inferred from organisation type)'], if_inv:['ได้รับเชิญ 2569','Invited 2569'], if_invN:['{0} คน','{0} people'], if_country:['ประเทศ','Country'], groupLbl:['ภาคส่วน (ผู้เข้าร่วม 2569)','Participant group (2569)'], countryLbl:['ประเทศ (รหัส 2 ตัว เช่น TH, FR, JP)','Country (2-letter code, e.g. TH, FR, JP)'], lblPerson:['แสดงชื่อบุคคล','People names'], clOnly:['เฉพาะ{0}','Only: {0}'], lblAll:['แสดงชื่อทั้งหมด','All names'], lblNone:['ซ่อนชื่อ','Hide names'],
   sec_env:['ทรัพยากรธรรมชาติ','Natural resources'], sec_agri:['การเกษตร','Agriculture'], sec_econ:['ส่งเสริมเศรษฐกิจ','Economy'], sec_tourism:['การท่องเที่ยว','Tourism'], sec_culture:['วัฒนธรรม','Culture'], sec_health:['สุขภาพ','Health'],
   ot_gov:['ราชการ','Government'], ot_local:['อปท.','Local government'], ot_puborg:['องค์การมหาชน','Public organisation'], ot_academic:['สถาบันวิชาการ/วิจัย','Academic / research'], ot_ngo:['มูลนิธิ/ประชาสังคม','Foundation / civil society'], ot_community:['เครือข่าย/กลุ่มชุมชน','Community network / group'], ot_business:['วิสาหกิจ/เอกชน','Enterprise / private'], ot_religious:['วัด/ศาสนา','Religious'], ot_intl:['องค์กรระหว่างประเทศ','International'], ot_:['ไม่ระบุประเภท','Unspecified'],
   st_confirmed_doc:['ยืนยันจากเอกสาร','Confirmed by document'], st_confirmed_org:['ยืนยันโดยหน่วยงาน','Confirmed by organisation'], st_pending:['รอยืนยัน','Pending'], st_outdated:['ข้อมูลอาจเก่า','May be outdated'], st_wish:['อยากร่วมงานในอนาคต','Wants to work with (future)'], st_dataneed:['ต้องการข้อมูลจาก','Needs data from'], st_:['ไม่ระบุ','Not set'],
@@ -492,9 +563,9 @@ const secName = k => T('sec_' + k), otName = k => T('ot_' + (k || '')), stName =
 /* ---------- state ---------- */
 const S = {mode:'local', canWrite:true, projects:[], pid:null, nodes:[], links:[], sel:null,
   tool:'select', connectFrom:null, hover:null, minW:1, sizeBy:'degree', search:'', tmpA:{},
-  addType:'issue', loaded:false, focus:new Set(), vis:null, view:'ring', lblMode:'org', secFilter:'', rawNodes:[], rawLinks:[], invOnly:false, showInvitees:false, colorMode:'otype', vb:null, user:null, panelDirty:false};
+  addType:'issue', loaded:false, focus:new Set(), vis:null, view:'ring', lblMode:'auto', secFilter:'', rawNodes:[], rawLinks:[], invOnly:false, showInvitees:false, showInvLinks:true, colorMode:'otype', review:{}, zk:1, vb:null, user:null, panelDirty:false};
 let STORE = null, M = {adj:{},deg:{},str:{},bc:{},cl:{},comp:0}, POS = {};
-let unsubN = null, unsubL = null;
+let unsubN = null, unsubL = null, unsubR = null;
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -562,10 +633,13 @@ const lPath = (pid,id) => 'projects/' + pid + '/links/' + id;
 const nodeBody = n => ({name:String(n.name||'').slice(0,120), name_en:String(n.name_en||'').slice(0,120), type:n.type, role:n.role||'', role_en:n.role_en||'', note:n.note||'',
   sectors:(Array.isArray(n.sectors) ? n.sectors : []).filter(k => SECK.includes(k)), otype:n.otype||'', level:n.level||'', area:n.area||'', status:STATUSES.includes(n.status) ? n.status : '', evidence:n.evidence||'',
   group:String(n.group||'').slice(0,60), invited:n.invited ? String(n.invited) : '', invN:+n.invN || 0, country:String(n.country||'').toUpperCase().slice(0,2),
-  a:(typeof n.a==='number' && isFinite(n.a)) ? n.a : null, created:n.created||Date.now()});
-const linkBody = l => ({s:l.s, t:l.t, w:W(l), label:l.label||'', status:STATUSES.includes(l.status) ? l.status : '', evidence:l.evidence||'', created:l.created||Date.now()});
-const saveNode = n => write(() => STORE.set(nPath(S.pid, n.id), nodeBody(n)));
-const saveLink = l => write(() => STORE.set(lPath(S.pid, l.id), linkBody(l)));
+  a:(typeof n.a==='number' && isFinite(n.a)) ? n.a : null, created:n.created||Date.now(), ed:+n.ed || 0});
+const linkBody = l => ({s:l.s, t:l.t, w:W(l), label:l.label||'', status:STATUSES.includes(l.status) ? l.status : '', evidence:l.evidence||'', kind:l.kind === 'invite' ? 'invite' : '', created:l.created||Date.now(), ed:+l.ed || 0});
+const isInv = l => l && l.kind === 'invite';
+const linkCls = d => 'link' + (isInv(d) ? ' inv' : '');
+// ed = edited by a person (the survey sync then leaves the record alone)
+const saveNode = n => write(() => STORE.set(nPath(S.pid, n.id), nodeBody(Object.assign({}, n, {ed:Date.now()}))));
+const saveLink = l => write(() => STORE.set(lPath(S.pid, l.id), linkBody(Object.assign({}, l, {ed:Date.now()}))));
 
 /* ---------- language ---------- */
 function applyLang(){
@@ -594,7 +668,8 @@ function setLang(l){ LANG = l; try { localStorage.setItem('nannetwork-lang', l);
 /* ---------- init ---------- */
 async function init(){
   try { const sf = localStorage.getItem('nannetwork-v3-sec'); if (sf && (sf === '@group' || SECTORS.some(x => x.k === sf))) S.secFilter = sf;
-    const cm = localStorage.getItem('nannetwork-v3-color'); if (cm === 'group') S.colorMode = 'group'; } catch(e){}
+    const cm = localStorage.getItem('nannetwork-v3-color'); if (cm === 'group') S.colorMode = 'group';
+    if (localStorage.getItem('nannetwork-v3-invl') === '0') S.showInvLinks = false; } catch(e){}
   bindUI(); setupSvg(); applyLang(); fillClusterSel();
   try { const v = localStorage.getItem('nannetwork-v3-view'); if (v !== 'ring') setView(['map', 'world'].includes(v) ? v : 'cluster'); } catch(e){ setView('cluster'); }
   if (window.claude && typeof window.claude.use === 'function'){
@@ -619,6 +694,7 @@ async function init(){
   }
   applyPerms();
   subscribeProjects();
+  if (S.mode === 'firebase') startFeed();
   if (S.mode === 'local') loadDataJson().then(j => { if (j && j.sources){ SOURCES = j.sources; renderPanels(true); } });
 }
 
@@ -656,6 +732,7 @@ function applyPerms(){
   document.querySelectorAll('.edit-only').forEach(el => el.style.display = S.canWrite ? '' : 'none');
   $('#projNew').style.display = S.canWrite ? '' : 'none';
   $('#projEdit').style.display = S.canWrite ? '' : 'none';
+  const sf = $('#seedFb'); if (sf) sf.style.display = S.canWrite && S.mode === 'firebase' ? '' : 'none';
   if (!S.canWrite && S.tool === 'connect') setTool('select');
   setStatus(T('st_' + S.mode) + (S.canWrite ? '' : T('st_ro')), S.mode === 'local' ? 'warn' : (S.canWrite ? '' : 'off'));
   $('#status').title = S.mode === 'local' ? T('st_localTip') : '';
@@ -668,6 +745,7 @@ function subscribeProjects(){
   STORE.subCol('projects', list => {
     S.loaded = true; clearTimeout(loadTimer); applyPerms();
     S.projects = list.sort((a,b) => (a.created||0) - (b.created||0));
+    if (FEED && S.mode === 'firebase' && !S.projects.some(p => p.id === FEED.projectId)) S.projects.push(feedVirtualProj());
     let want = S.pid;
     const h = location.hash.replace(/^#p-/, '');
     if (h && S.projects.some(p => p.id === h)) want = h;
@@ -678,13 +756,14 @@ function subscribeProjects(){
   }, e => { setStatus(T('st_loadfail'), 'err'); console.warn(e); });
 }
 function openProject(pid){
-  if (unsubN) unsubN(); if (unsubL) unsubL();
-  S.pid = pid; S.nodes = []; S.links = []; S.rawNodes = []; S.rawLinks = []; S.sel = null; S.connectFrom = null; S.tmpA = {}; S.focus = new Set(); CPOS = {}; CKEY = '';
+  if (unsubN) unsubN(); if (unsubL) unsubL(); if (unsubR) unsubR(); unsubR = null; S.review = {};
+  S.pid = pid; S.nodes = []; S.links = []; S.rawNodes = []; S.rawLinks = []; S.storeNodes = []; S.storeLinks = []; S.sel = null; S.connectFrom = null; S.tmpA = {}; S.focus = new Set(); CPOS = {}; CKEY = '';
   zoomFit(true);
   if (pid){
     try { if (location.hash !== '#p-' + pid) history.replaceState(null, '', '#p-' + pid); } catch(e){}
-    unsubN = STORE.subCol('projects/' + pid + '/nodes', l => { S.rawNodes = l.filter(n => TYPES[n.type]); applyNodeFilter(); renderAll(); });
-    unsubL = STORE.subCol('projects/' + pid + '/links', l => { S.rawLinks = l; applyNodeFilter(); renderAll(); });
+    unsubN = STORE.subCol('projects/' + pid + '/nodes', l => { S.storeNodes = l; mergeStoreAndFeed(); });
+    unsubL = STORE.subCol('projects/' + pid + '/links', l => { S.storeLinks = l; mergeStoreAndFeed(); });
+    unsubR = STORE.subCol('projects/' + pid + '/review', l => { const R = {}; l.forEach(r => { R[r.id] = r; }); S.review = R; CKEY = ''; MKEY = ''; applyNodeFilter(); renderAll(); });
   }
   renderAll();
 }
@@ -697,20 +776,33 @@ function renderProjSel(want){
 /* ---------- metrics ---------- */
 // invited persons are hidden unless asked for; "invited 2569" mode keeps only invited organisations (+ their people)
 function applyNodeFilter(){
-  let ns = (S.rawNodes || []).filter(n => !(n.type === 'person' && n.invited && !S.showInvitees));
+  // merges decided in the review tab: A ⇢ B hides A and moves its links to B
+  const MG = {}; Object.entries(S.review || {}).forEach(([id, r]) => { if (r && r.merge && r.merge !== id) MG[id] = r.merge; });
+  const rawIds = new Set((S.rawNodes || []).map(n => n.id));
+  const res = id => { let x = id, k = 0; while (MG[x] && rawIds.has(MG[x]) && k++ < 12) x = MG[x]; return x; };
+  const from = {};
+  (S.rawNodes || []).forEach(n => { const r = res(n.id); if (r !== n.id) (from[r] = from[r] || []).push(dn(n)); });
+  let ns = (S.rawNodes || []).filter(n => res(n.id) === n.id).map(n => from[n.id] ? Object.assign({}, n, {_from:from[n.id]}) : n);
+  const pairKey = l => [l.s, l.t].sort().join('|') + '|' + (l.kind || '');
+  const plain = (S.rawLinks || []).filter(l => res(l.s) === l.s && res(l.t) === l.t), seen = new Set(plain.map(pairKey));
+  const moved = (S.rawLinks || []).filter(l => !(res(l.s) === l.s && res(l.t) === l.t)).map(l => Object.assign({}, l, {s:res(l.s), t:res(l.t)}))
+    .filter(l => { if (l.s === l.t) return false; const k = pairKey(l); if (seen.has(k)) return false; seen.add(k); return true; });
+  const RL = plain.concat(moved);
+  ns = ns.filter(n => !(n.type === 'person' && n.invited && !S.showInvitees));
   if (S.invOnly){
     const keep = new Set(ns.filter(n => n.type === 'org' && n.invited).map(n => n.id));
     // also keep hub organisations linked to many invited organisations (e.g. มูลนิธิฮักเมืองน่าน)
     const hubN = {};
-    (S.rawLinks || []).forEach(l => { if (keep.has(l.s) && !keep.has(l.t)) hubN[l.t] = (hubN[l.t] || 0) + 1; if (keep.has(l.t) && !keep.has(l.s)) hubN[l.s] = (hubN[l.s] || 0) + 1; });
+    RL.forEach(l => { if (keep.has(l.s) && !keep.has(l.t)) hubN[l.t] = (hubN[l.t] || 0) + 1; if (keep.has(l.t) && !keep.has(l.s)) hubN[l.s] = (hubN[l.s] || 0) + 1; });
     ns.forEach(n => { if (n.type === 'org' && (hubN[n.id] || 0) >= 5) keep.add(n.id); });
-    (S.rawLinks || []).forEach(l => { const a = ns.find(x => x.id === l.s), b = ns.find(x => x.id === l.t); if (!a || !b) return;
+    RL.forEach(l => { const a = ns.find(x => x.id === l.s), b = ns.find(x => x.id === l.t); if (!a || !b) return;
       if (a.type === 'person' && keep.has(b.id)) keep.add(a.id); if (b.type === 'person' && keep.has(a.id)) keep.add(b.id); });
     ns = ns.filter(n => keep.has(n.id));
   }
   const ids = new Set(ns.map(n => n.id));
-  S.nodes = ns; S.links = (S.rawLinks || []).filter(l => ids.has(l.s) && ids.has(l.t));
-  const hasInv = (S.rawNodes || []).some(n => n.invited), hasPpl = (S.rawNodes || []).some(n => n.invited && n.type === 'person');
+  S.nodes = ns; S.links = RL.filter(l => ids.has(l.s) && ids.has(l.t) && (S.showInvLinks || !isInv(l)));
+  const hasInv = (S.rawNodes || []).some(n => n.invited), hasPpl = (S.rawNodes || []).some(n => n.invited && n.type === 'person'), hasIL = RL.some(isInv);
+  const lb = $('#invLinkBtn'); if (lb){ lb.style.display = hasIL ? '' : 'none'; lb.classList.toggle('on', S.showInvLinks); }
   const ib = $('#invBtn'), pb = $('#invPplBtn');
   if (ib){ ib.style.display = hasInv ? '' : 'none'; ib.classList.toggle('on', S.invOnly); }
   if (pb){ pb.style.display = hasPpl ? '' : 'none'; pb.classList.toggle('on', S.showInvitees); }
@@ -741,12 +833,39 @@ function legendItems(nodes){
   const used = [...new Set(nodes.filter(n => n.type === 'org').map(n => n.otype || ''))];
   return OTYPES.map(o => o.k).concat(['']).filter(k => used.includes(k)).map(k => ({c:OTC(k), t:otName(k)}));
 }
+// label density: "auto" shows the strongest organisations first and more of them as you zoom in
+let LRANK = {}, LBL_RAF = 0;
+const LBL_BASE = () => (window.innerWidth < 700 ? 12 : 28);
+function lblShow(d){
+  const m = S.lblMode;
+  if (m === 'all') return true;
+  if (m === 'none') return false;
+  if (m === 'person') return d.type === 'person';
+  if (m === 'org') return d.type !== 'person';
+  if (d.type === 'issue') return true;
+  if (d.type === 'person') return false;
+  if ((S.sel && S.sel.id === d.id) || S.hover === d.id || (S.recentIds && S.recentIds.has(d.id))) return true;
+  const k = S.zk || 1;
+  return (LRANK[d.id] ?? 1e9) < Math.round(LBL_BASE() * k * k);
+}
+function markRecent(){
+  if (!svg) return;
+  const R = S.recentIds;
+  svg.selectAll('g.node').classed('recent', d => !!(R && d && R.has(d.id)));
+}
+function lblAdjust(){
+  if (LBL_RAF) return;
+  LBL_RAF = requestAnimationFrame(() => { LBL_RAF = 0;
+    if (S.view !== 'cluster' && S.view !== 'map') return;
+    d3.selectAll(S.view === 'cluster' ? 'g.cluster g.node text.lbl' : 'g.mapv g.node text.lbl').style('display', d => lblShow(d) ? null : 'none');
+  });
+}
 function computeMetrics(){
   const ids = new Set(S.nodes.map(n => n.id));
   const adj = {}, deg = {}, str = {};
   S.nodes.forEach(n => { adj[n.id] = []; deg[n.id] = 0; str[n.id] = 0; });
   S.links.forEach(l => {
-    if (!ids.has(l.s) || !ids.has(l.t) || l.s === l.t) return;
+    if (!ids.has(l.s) || !ids.has(l.t) || l.s === l.t || isInv(l)) return;   // invitation ties are not working relationships
     adj[l.s].push(l.t); adj[l.t].push(l.s);
     deg[l.s]++; deg[l.t]++; str[l.s] += W(l); str[l.t] += W(l);
   });
@@ -769,12 +888,13 @@ function computeMetrics(){
   const seen = new Set(); let comp = 0;
   V.forEach(v => { if (seen.has(v)) return; comp++; const q = [v]; seen.add(v); while (q.length){ const x = q.pop(); adj[x].forEach(y => { if (!seen.has(y)){ seen.add(y); q.push(y); } }); } });
   M = {adj, deg, str, bc, cl, comp};
+  LRANK = {}; S.nodes.filter(n => n.type === 'org').sort((a, b) => (str[b.id] || 0) - (str[a.id] || 0) || (deg[b.id] || 0) - (deg[a.id] || 0)).forEach((n, i) => { LRANK[n.id] = i; });
   buildSecMap();
 }
 // shared analysis used by the panel, the Excel workbook and the report
 function analysis(){
   const ids = new Set(S.nodes.map(n => n.id));
-  const links = S.links.filter(l => ids.has(l.s) && ids.has(l.t) && l.s !== l.t);
+  const links = S.links.filter(l => ids.has(l.s) && ids.has(l.t) && l.s !== l.t && !isInv(l));
   const N = S.nodes.length, E = links.length;
   const cnt = t => S.nodes.filter(n => n.type === t).length;
   const wdist = [1,2,3,4,5].map(w => links.filter(l => W(l) === w).length);
@@ -894,7 +1014,7 @@ function setupSvg(){
   gW = gZoom.append('g').attr('class','worldv').style('display','none');
   wBase = gW.append('g').attr('class','mapbase'); wLinks = gW.append('g'); wNodes = gW.append('g');
   mBase = gM.append('g').attr('class','mapbase'); mLinks = gM.append('g'); mHits = gM.append('g').attr('class','hits'); mNodes = gM.append('g'); mLbl = gM.append('g');
-  zoom = d3.zoom().scaleExtent([0.4, 10]).on('zoom', e => { gZoom.attr('transform', e.transform); S.zk = e.transform.k; if (S.view === 'map') mapZoomAdjust(); if (S.view === 'world') worldZoomAdjust(); });
+  zoom = d3.zoom().scaleExtent([0.4, 10]).on('zoom', e => { gZoom.attr('transform', e.transform); S.zk = e.transform.k; if (S.view === 'map') mapZoomAdjust(); if (S.view === 'world') worldZoomAdjust(); if (S.lblMode === 'auto') lblAdjust(); });
   svg.call(zoom).on('dblclick.zoom', null);
   svg.on('click', e => { if (e.target === svg.node() || e.target.closest('g') === gBand.node() || e.target.closest('.center') || e.target.closest('.hull') || e.target.closest('.mapbase')){ if (S.connectFrom){ S.connectFrom = null; tempLine.style('display','none'); updateBanner(); } select(null); } });
   svg.on('mousemove', e => {
@@ -956,7 +1076,7 @@ function renderGraph(){
   gCenter.selectAll('text').data(cl).join('text').attr('text-anchor','middle').attr('y', (d,i) => (i - (cl.length-1)/2) * 20 + 6)
     .attr('font-size', 17).attr('font-weight', 600).attr('fill', '#9a7b55').text(d => d);
 
-  gLinks.selectAll('path.link').data(vis, d => d.id).join('path').attr('class','link')
+  gLinks.selectAll('path.link').data(vis, d => d.id).join('path').attr('class', linkCls)
     .attr('d', linkPath).attr('stroke-width', d => WW[W(d)]).attr('stroke-dasharray', DASH);
   gHits.selectAll('path.linkhit').data(vis, d => d.id).join('path').attr('class','linkhit')
     .attr('d', linkPath)
@@ -1107,7 +1227,7 @@ function renderCluster(noSim){
     .attr('font-size', GM ? 17 : 21).text(d => gLabel(d.s.k) + (d.mem.length || d.sec2 ? ' ' + d.mem.length + (d.sec2 ? ' (+' + d.sec2 + ')' : '') : ''));
   // links
   const lp = l => { const a = P(l.s), b = P(l.t); return 'M' + a.x + ',' + a.y + 'L' + b.x + ',' + b.y; };
-  cLinks.selectAll('path.link').data(links, d => d.id).join('path').attr('class', 'link').attr('d', lp)
+  cLinks.selectAll('path.link').data(links, d => d.id).join('path').attr('class', linkCls).attr('d', lp)
     .attr('stroke-width', d => Math.max(0.8, WW[W(d)] * 0.55)).attr('stroke-dasharray', DASH);
   cHits.selectAll('path.linkhit').data(links, d => d.id).join('path').attr('class', 'linkhit').attr('d', lp)
     .on('click', (e, d) => { e.stopPropagation(); select({kind:'link', id:d.id}); })
@@ -1138,7 +1258,7 @@ function renderCluster(noSim){
   ns.select('circle.ring-sel').attr('r', d => cNodeR(d) * (d.type === 'person' ? 1 : 1.1) + 5).attr('stroke-dasharray', d => S.connectFrom === d.id ? '4 3' : null);
   ns.select('text.lbl').attr('x', d => cNodeR(d) * (d.type === 'person' ? 1 : 1.1) + 4).attr('y', 4).attr('font-size', d => d.type === 'person' ? 11 : 13)
     .attr('fill', d => d.type === 'person' ? '#14532d' : '#2d2a26')
-    .style('display', d => S.lblMode === 'all' || (S.lblMode === 'org' && d.type !== 'person') || (S.lblMode === 'person' && d.type === 'person') ? null : 'none')
+    .style('display', d => lblShow(d) ? null : 'none')
     .text(d => { const t = dn(d); return t.length > 30 ? t.slice(0, 29) + '…' : t; });
   // fit view box
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
@@ -1152,7 +1272,7 @@ function renderCluster(noSim){
   applyHighlight();
 }
 function renderClusterKey(shown){
-  const wasOpen = !$('#keyCluster details') || $('#keyCluster details').open;
+  const wasOpen = $('#keyCluster details') ? $('#keyCluster details').open : window.innerWidth > 700;
   $('#keyCluster').innerHTML = '<details' + (wasOpen ? ' open' : '') + '><summary><b>' + esc(S.colorMode === 'group' ? T('ck_titleG') : T('ck_title')) + '</b></summary>' +
     legendItems(shown).map(x => '<span class="it"><i class="sq" style="background:' + x.c + '"></i>' + esc(x.t) + '</span>').join('') +
     '<br><span class="it"><i class="ln"></i>' + esc(T('ck_solid')) + '</span><span class="it"><i class="ln d"></i>' + esc(T('ck_dash')) + '</span>' +
@@ -1294,7 +1414,7 @@ function renderMap(noSim){
   // links: gentle arcs so overlapping lines separate
   const lp = l => { const a = P(l.s), b = P(l.t), dx = b.x - a.x, dy = b.y - a.y, k = 0.12 + (hashJ(l.id, 5) + 0.5) * 0.1;
     return 'M' + a.x + ',' + a.y + 'Q' + ((a.x + b.x) / 2 - dy * k) + ',' + ((a.y + b.y) / 2 + dx * k) + ' ' + b.x + ',' + b.y; };
-  mLinks.selectAll('path.link').data(links, d => d.id).join('path').attr('class', 'link').attr('d', lp)
+  mLinks.selectAll('path.link').data(links, d => d.id).join('path').attr('class', linkCls).attr('d', lp)
     .attr('stroke-width', d => Math.max(0.8, WW[W(d)] * 0.55)).attr('stroke-dasharray', DASH);
   mHits.selectAll('path.linkhit').data(links, d => d.id).join('path').attr('class', 'linkhit').attr('d', lp)
     .on('click', (e, d) => { e.stopPropagation(); select({kind:'link', id:d.id}); })
@@ -1320,7 +1440,7 @@ function renderMap(noSim){
   ns.select('circle.ring-sel').attr('r', d => R(d) + 5).attr('stroke-dasharray', d => S.connectFrom === d.id ? '4 3' : null);
   ns.select('text.lbl').attr('x', d => R(d) + 4).attr('y', 4).attr('font-size', d => d.type === 'person' ? 10.5 : 12)
     .attr('fill', d => d.type === 'person' ? '#14532d' : '#2d2a26')
-    .style('display', d => S.lblMode === 'all' || (S.lblMode === 'org' && d.type !== 'person') || (S.lblMode === 'person' && d.type === 'person') ? null : 'none')
+    .style('display', d => lblShow(d) ? null : 'none')
     .text(d => { const t = dn(d); return t.length > 28 ? t.slice(0, 27) + '…' : t; });
   // view box: map + outside box
   const x0 = outs.length ? ox - 20 : -80, vb = [Math.floor(x0), -70, Math.ceil(Wm + 120 - x0), Hm + 120];
@@ -1340,7 +1460,7 @@ function mapZoomAdjust(kk){
     .attr('transform', f => { const p = MPROJ([f.properties.lon, f.properties.lat]); return 'translate(' + p[0] + ',' + p[1] + ') scale(' + (1 / k) + ')'; });
 }
 function renderMapKey(shown){
-  const wasOpen = !$('#keyMap details') || $('#keyMap details').open;
+  const wasOpen = $('#keyMap details') ? $('#keyMap details').open : window.innerWidth > 700;
   $('#keyMap').innerHTML = '<details' + (wasOpen ? ' open' : '') + '><summary><b>' + esc(S.colorMode === 'group' ? T('ck_titleG').split('·')[0] : T('ck_title').split('·')[0]) + '</b></summary>' +
     legendItems(shown).map(x => '<span class="it"><i class="sq" style="background:' + x.c + '"></i>' + esc(x.t) + '</span>').join('') +
     '<br><span class="it"><i class="ln"></i>' + esc(T('ck_solid')) + '</span><span class="it"><i class="ln d"></i>' + esc(T('ck_dash')) + '</span>' +
@@ -1460,7 +1580,7 @@ function renderWorld(noSim){
     .style('cursor', u => u.solo || u.id === '@NAN' ? 'pointer' : 'default');
   ns.select('circle.ring-sel').attr('r', u => u.r + 5);
   ns.select('text.lbl').attr('x', u => u.r + 4).attr('y', 4).attr('font-size', u => u.solo ? 19 : 21).attr('font-weight', u => u.solo ? 400 : 700).attr('fill', '#2d2a26')
-    .style('display', u => !u.solo || S.lblMode === 'all' || S.lblMode === 'org' ? null : 'none')
+    .style('display', u => !u.solo || S.lblMode === 'all' || S.lblMode === 'org' || (S.lblMode === 'auto' && (LRANK[u.id] ?? 1e9) < 40) ? null : 'none')
     .text(u => { const t = u.solo ? dn(u.node) : unitName(u.id); return t.length > 30 ? t.slice(0, 29) + '…' : t; });
   ns.select('text.cnt').attr('text-anchor', 'middle').attr('y', 7).attr('font-size', 19).attr('font-weight', 700).attr('fill', '#6b5a3d').text(u => u.solo ? '' : u.members.length);
   worldZoomAdjust();
@@ -1475,7 +1595,7 @@ function worldZoomAdjust(kk){
 }
 function renderWorldKey(units){
   const solo = units.filter(u => u.solo);
-  const wasOpen = !$('#keyWorld details') || $('#keyWorld details').open;
+  const wasOpen = $('#keyWorld details') ? $('#keyWorld details').open : window.innerWidth > 700;
   $('#keyWorld').innerHTML = '<details' + (wasOpen ? ' open' : '') + '><summary><b>' + esc(T('wd_foreign')) + ' (' + solo.length + ')</b></summary>' +
     (solo.length ? legendItems(solo.map(u => u.node)).map(x => '<span class="it"><i class="sq" style="background:' + x.c + '"></i>' + esc(x.t) + '</span>').join('') : '<span>' + esc(T('wd_none')) + '</span>') +
     '<br><span class="it"><i class="sq" style="background:#f2d9a6"></i>' + esc(T('wd_nan')) + '</span><span class="it"><i class="sq" style="background:#e6dccb"></i>' + esc(T('wd_th')) + '</span>' +
@@ -1496,7 +1616,7 @@ function setView(v){
   $('#keyMap').style.display = m ? 'block' : 'none';
   $('#keyWorld').style.display = w ? 'block' : 'none';
   $('#lblSw').style.display = 'block'; $('#lblMode').style.display = (c || m || v === 'world') ? '' : 'none'; $('#colorMode').style.display = (c || m || v === 'world') ? '' : 'none';
-  const sw = $('#viewSw').getBoundingClientRect(); $('#lblSw').style.left = (sw.width + 20) + 'px'; $('#lblSw').style.right = '70px';
+
   curVB = null; zoomFit(true); hideTip();
   try { localStorage.setItem('nannetwork-v3-view', v); } catch(e){}
   renderGraph();
@@ -1507,7 +1627,7 @@ function applyHighlight(){
   const selLink = S.sel && S.sel.kind === 'link' ? S.sel.id : null;
   const q = S.search.trim().toLowerCase();
   let act = null;
-  if (focus){ act = new Set([focus].concat(M.adj[focus] || [])); }
+  if (focus){ act = new Set([focus].concat(M.adj[focus] || [])); S.links.forEach(l => { if (l.s === focus) act.add(l.t); else if (l.t === focus) act.add(l.s); }); }
   else if (selLink){ const l = linkById(selLink); if (l) act = new Set([l.s, l.t]); }
   svg.selectAll('g.node')
     .style('opacity', d => { if (q) return matches(d, q) ? 1 : 0.18; return !act || act.has(d.id) ? 1 : 0.18; })
@@ -1518,8 +1638,10 @@ function applyHighlight(){
       if (selLink) return d.id === selLink ? 0.95 : 0.08;
       if (focus) return (d.s === focus || d.t === focus) ? 0.85 : 0.06;
       if (q) return 0.12;
-      return 0.42;
+      return isInv(d) ? 0.3 : 0.42;
     });
+  if (S.lblMode === 'auto') lblAdjust();
+  markRecent();
 }
 
 /* ---------- tooltip ---------- */
@@ -1537,7 +1659,7 @@ function nodeTip(d){
 }
 function linkTip(l){
   const a = nodeById(l.s), b = nodeById(l.t);
-  return '<b>' + esc(dn(a)) + ' — ' + esc(dn(b)) + '</b><br>' + T('tipImp', W(l), wl(W(l))) + (l.label ? '<br>' + esc(l.label) : '') + (l.status ? '<br><span style="opacity:.75">' + esc(stName(l.status)) + '</span>' : '');
+  return '<b>' + esc(dn(a)) + ' — ' + esc(dn(b)) + '</b><br>' + T('tipImp', W(l), wl(W(l))) + (l.label ? '<br>' + esc(l.label) : '') + (l.status ? '<br><span style="opacity:.75">' + esc(stName(l.status)) + '</span>' : '') + (isInv(l) ? '<br><span style="opacity:.75">✉️ ' + esc(T('invLinkTip')) + '</span>' : '');
 }
 function showTip(e, html){ const t = $('#tip'); t.innerHTML = html; t.style.display = 'block'; moveTip(e); }
 function moveTip(e){ const t = $('#tip'), r = $('#stage').getBoundingClientRect(); let x = e.clientX - r.left + 14, y = e.clientY - r.top + 14; if (x + 270 > r.width) x = e.clientX - r.left - 270; t.style.left = x + 'px'; t.style.top = y + 'px'; }
@@ -1613,11 +1735,91 @@ function panelBusy(){
 function renderPanels(force){
   if (!force && panelBusy()){ S.panelDirty = true; return; }
   S.panelDirty = false;
-  renderRoles(); renderDetail(); renderAnalysis();
+  renderRoles(); renderDetail(); renderAnalysis(); renderReview();
 }
 function setFocus(ids){ S.focus = new Set(ids); renderFocusUI(); renderGraph(); renderPanels(true); }
 function toggleFocus(id){ const f = new Set(S.focus); if (f.has(id)) f.delete(id); else f.add(id); setFocus(f); }
 function focusOnly(id){ setFocus(S.focus.size === 1 && S.focus.has(id) ? [] : [id]); }
+/* ---------- data review: possible duplicates / unsure roles / merges ---------- */
+// decisions live in projects/<pid>/review/<nodeId> = {ok:true} | {merge:<targetId>}; merges are applied when the view is built
+const RV_DUP = /อาจซ้ำ|อาจเป็น|อาจเกี่ยวข้อง|อาจหมายถึง|ต่างจาก|คนละหน่วยงาน/;
+const RV_ROLE = /ไม่แน่ใจบทบาท/;
+const RV_SEC = /ด้าน: จัดโดยประเมิน/;
+let RVF = 'todo';
+const rvPath = id => 'projects/' + S.pid + '/review/' + id;
+function rvIssues(n){ const t = n.note || '', o = []; if (RV_DUP.test(t)) o.push('dup'); if (RV_ROLE.test(t)) o.push('role'); if (RV_SEC.test(t)) o.push('sec'); return o; }
+function rvText(n){ return String(n.note || '').split(/\s·\s/).filter(x => RV_DUP.test(x) || RV_ROLE.test(x)).join(' · '); }
+function rvCands(n){
+  const orgs = (S.rawNodes || []).filter(x => x.type === n.type && x.id !== n.id), out = [];
+  [...String(n.note || '').matchAll(/"([^"]+)"/g)].map(m => m[1]).forEach(nm => {
+    const k = fKey(nm.replace(/\([^)]*\)/g, '')); if (k.length < 4) return;
+    const hit = orgs.find(o => fKey(o.name) === fKey(nm)) || orgs.find(o => { const ok = fKey(String(o.name).replace(/\([^)]*\)/g, '')); return ok === k || (ok.length > 5 && (ok.includes(k) || k.includes(ok))); });
+    if (hit && !out.includes(hit)) out.push(hit);
+  });
+  return out.slice(0, 3);
+}
+const rvTodo = x => !x.r && (x.iss.includes('dup') || x.iss.includes('role'));
+function rvItems(){ return (S.rawNodes || []).filter(n => n.type === 'org').map(n => ({n, iss:rvIssues(n), r:S.review[n.id] || null})).filter(x => x.iss.length || x.r); }
+function rvSet(id, data){ return write(() => data ? STORE.set(rvPath(id), Object.assign({t:Date.now()}, data)) : STORE.del(rvPath(id))); }
+async function doMerge(from, to){ if (!from || !to || from === to) return; if (S.sel && S.sel.id === from) S.sel = {kind:'node', id:to}; await rvSet(from, {merge:to}); toast(T('rv_mergedT')); }
+function mergeDialog(id){
+  const n = (S.rawNodes || []).find(x => x.id === id); if (!n) return;
+  const cand = (S.rawNodes || []).filter(x => x.type === n.type && x.id !== id && !(S.review[x.id] && S.review[x.id].merge)).sort(cmpName);
+  modal('<h3>' + esc(T('rv_mergeTitle', dn(n))) + '</h3><p class="muted" style="font-size:13px">' + esc(T('rv_mergeHint')) + '</p>' +
+    '<input type="text" id="mgQ" list="mgL" placeholder="' + esc(T('rv_mergePh')) + '"><datalist id="mgL">' + cand.map(o => '<option value="' + esc(dn(o)) + '">').join('') + '</datalist>' +
+    '<div class="row"><button class="btn primary" id="mgGo">' + esc(T('rv_mergeGo')) + '</button><button class="btn" id="mgX">' + esc(T('close')) + '</button></div>');
+  $('#mgX').onclick = closeModal;
+  $('#mgGo').onclick = () => { const v = $('#mgQ').value.trim(); const t = cand.find(o => dn(o) === v) || cand.find(o => o.name === v || o.name_en === v);
+    if (!t){ toast(T('rv_mergeNo')); return; } closeModal(); doMerge(id, t.id); };
+  setTimeout(() => $('#mgQ').focus(), 30);
+}
+function renderReview(){
+  const el = $('#tab-review'); if (!el) return;
+  const items = rvItems();
+  const F = ['todo', 'dup', 'role', 'sec', 'done'];
+  const pass = (x, k) => k === 'todo' ? rvTodo(x) : k === 'done' ? !!x.r : x.iss.includes(k);
+  const cnt = k => items.filter(x => pass(x, k)).length;
+  const tb = document.querySelector('.tabs button[data-tab="review"]');
+  if (tb){ tb.style.display = items.length || S.canWrite ? '' : 'none'; const c = cnt('todo'); tb.textContent = T('tabReview') + (c ? ' (' + c + ')' : ''); }
+  if (!S.pid){ el.innerHTML = ''; return; }
+  const list = items.filter(x => pass(x, RVF)).sort((a, b) => cmpName(a.n, b.n));
+  el.innerHTML = '<p class="muted" style="font-size:12.5px;margin:0 0 8px">' + esc(T('rv_intro')) + '</p>' +
+    '<div class="fchips">' + F.map(k => '<button class="fchip' + (RVF === k ? ' on' : '') + '" data-f="' + k + '">' + esc(T('rv_' + k)) + ' ' + cnt(k) + '</button>').join('') + '</div>' +
+    '<div class="row" style="margin:8px 0 10px"><button class="btn sm" id="rvCsv">⬇ ' + esc(T('rv_csv')) + '</button></div>' +
+    (list.length ? list.map(rvItem).join('') : '<p class="muted">' + esc(T('rv_none')) + '</p>');
+  el.querySelectorAll('.fchip[data-f]').forEach(b => b.onclick = () => { RVF = b.dataset.f; renderReview(); });
+  $('#rvCsv').onclick = rvCsv;
+  el.querySelectorAll('.rvi').forEach(d => {
+    const id = d.dataset.id;
+    d.querySelector('.rvn').onclick = e => { e.preventDefault(); const r = S.review[id]; const tgt = r && r.merge ? r.merge : id; if (nodeById(tgt)){ select({kind:'node', id:tgt}); centerOn(tgt); } };
+    const q = (s, f) => d.querySelectorAll(s).forEach(b => b.onclick = f);
+    q('.rvOk', () => rvSet(id, {ok:true}));
+    q('.rvU', () => rvSet(id, null));
+    q('.rvPick', () => mergeDialog(id));
+    d.querySelectorAll('.rvM').forEach(b => b.onclick = () => doMerge(id, b.dataset.to));
+  });
+}
+function rvItem(x){
+  const n = x.n, r = x.r, tgt = r && r.merge ? (S.rawNodes || []).find(m => m.id === r.merge) : null;
+  const badge = r ? (r.merge ? '<span class="rvb m">⇢ ' + esc(T('rv_mergedTo', tgt ? dn(tgt) : '?')) + '</span>' : '<span class="rvb ok">✓ ' + esc(T('rv_okd')) + '</span>') : '';
+  const tags = x.iss.map(k => '<span class="rvt rv-' + k + '">' + esc(T('rv_' + k)) + '</span>').join('');
+  const txt = rvText(n) || (x.iss.includes('sec') ? T('rv_secNow', (n.sectors || []).map(secName).join(', ')) : '');
+  const cands = S.canWrite && !r ? rvCands(n) : [];
+  return '<div class="rvi' + (r ? ' done' : '') + '" data-id="' + esc(n.id) + '"><div class="rvh"><a href="#" class="rvn">' + esc(dn(n)) + '</a> ' + tags + badge + '</div>' +
+    (txt ? '<div class="rvx">' + esc(txt) + '</div>' : '') +
+    (S.canWrite ? '<div class="rva">' + (r ? '<button class="btn sm rvU">↺ ' + esc(T('rv_undo')) + '</button>'
+      : '<button class="btn sm rvOk">✓ ' + esc(T('rv_okBtn')) + '</button>' + cands.map(c => '<button class="btn sm rvM" data-to="' + esc(c.id) + '">⇢ ' + esc(T('rv_mergeTo', dn(c).length > 28 ? dn(c).slice(0, 27) + '…' : dn(c))) + '</button>').join('') +
+        '<button class="btn sm rvPick">⇢ ' + esc(T('rv_mergePick')) + '</button>') + '</div>' : '') + '</div>';
+}
+function rvCsv(){
+  const rows = [[T('rv_cName'), T('rv_cIssue'), T('rv_cText'), T('rv_cDec'), T('rv_cInto'), T('rv_cTime'), 'id', 'into_id']];
+  rvItems().sort((a, b) => cmpName(a.n, b.n)).forEach(x => {
+    const r = x.r, tgt = r && r.merge ? (S.rawNodes || []).find(m => m.id === r.merge) : null;
+    rows.push([dn(x.n), x.iss.map(k => T('rv_' + k)).join(', '), rvText(x.n), r ? (r.merge ? T('rv_cMerge') : T('rv_okd')) : T('rv_cTodo'), tgt ? dn(tgt) : '', r && r.t ? new Date(r.t).toISOString().slice(0, 16).replace('T', ' ') : '', x.n.id, r && r.merge || '']);
+  });
+  const csv = '﻿' + rows.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\r\n');
+  saveFile(fileBase('review') + '.csv', new Blob([csv], {type:'text/csv;charset=utf-8'}));
+}
 function renderFocusUI(){
   const issues = S.nodes.filter(n => n.type === 'issue').sort((a,b) => (a.created||0) - (b.created||0));
   const ids = new Set(issues.map(n => n.id));
@@ -1639,6 +1841,7 @@ function renderAll(){
   renderGraph();
   renderPanels(false);
   renderEmpty();
+  applyDeepLink();
 }
 function renderEmpty(){
   if (!S.loaded) return;
@@ -1696,7 +1899,7 @@ function infoCard(n, conns){
   const secs = effSectors(n), role = dr(n);
   const loc = (MGEO[n.id] && MGEO[n.id].txt) || '';
   const gi = n.type !== 'issue' ? groupInfo(n) : null;
-  const rows = [[T('if_group'), gi ? (gi.src === 'otype' ? T('if_groupInf', gName(gi.g)) : gName(gi.g)) : ''], [T('if_inv'), n.invited ? (n.invN ? T('if_invN', n.invN) : '✓') : ''], [T('if_area'), n.area], [T('if_country'), n.country || ''], [T('if_loc'), loc], [T('if_level'), n.level], [T('if_status'), n.status ? stName(n.status) : ''], [T('if_note'), n.note]].filter(r => r[1]);
+  const rows = [[T('if_group'), gi ? (gi.src === 'otype' ? T('if_groupInf', gName(gi.g)) : gName(gi.g)) : ''], [T('if_inv'), n.invited ? (n.invN ? T('if_invN', n.invN) : '✓') : ''], [T('if_area'), n.area], [T('if_country'), n.country || ''], [T('if_loc'), loc], [T('if_level'), n.level], [T('if_status'), n.status ? stName(n.status) : ''], [T('if_note'), n.note], [T('if_from'), (n._from || []).join(', ')]].filter(r => r[1]);
   const ev = evidHtml(n.evidence);
   return '<div class="info">' +
     (n.type === 'org' && n.otype ? '<span class="tag" style="background:' + OTC(n.otype) + '">' + esc(otName(n.otype)) + '</span>' : '') +
@@ -1764,7 +1967,7 @@ function renderDetail(){
     '<label>' + T('statusLbl') + '<select id="d-status"' + ro + '>' + [''].concat(STATUSES).map(k => '<option value="' + k + '"' + (k === (n.status || '') ? ' selected' : '') + '>' + esc(stName(k)) + '</option>').join('') + '</select></label>' +
     '<label>' + T('evidLbl') + '<input type="text" id="d-evid" value="' + esc(n.evidence) + '"' + ro + '></label>' +
     '<label>' + T('note') + '<textarea id="d-note" rows="2"' + ro + '>' + esc(n.note) + '</textarea></label>' +
-    (S.canWrite ? '<div class="row"><button class="btn primary" id="d-save">' + T('save') + '</button><button class="btn danger" id="d-del">' + T('del') + '</button></div>' : '') +
+    (S.canWrite ? '<div class="row"><button class="btn primary" id="d-save">' + T('save') + '</button><button class="btn danger" id="d-del">' + T('del') + '</button>' + (n.type !== 'issue' ? '<button class="btn" id="d-merge">⇢ ' + T('rv_mergePick') + '</button>' : '') + '</div>' : '') +
     '<h4>' + T('connections', conns.length) + '</h4>' +
     (conns.length ? '<ul class="conn">' + conns.map(c => '<li data-l="' + esc(c.l.id) + '"><span class="dot ' + c.o.type + '"></span><a href="#" data-n="' + esc(c.o.id) + '" title="' + esc(c.l.label || dn(c.o)) + '">' + esc(dn(c.o)) + '</a><input type="range" class="cw" min="1" max="5" value="' + W(c.l) + '" title="' + esc(T('importance')) + '"' + ro + '><span class="wv">' + W(c.l) + '</span>' + (S.canWrite ? '<button class="x" title="' + esc(T('delLinkT')) + '">×</button>' : '<span></span>') + '</li>').join('') + '</ul>' : '<p class="muted" style="font-size:13px">' + T('noConn') + '</p>') +
     (S.canWrite && opts ? '<div class="addlink"><select id="d-target">' + opts + '</select><select id="d-w">' + [1,2,3,4,5].map(w => '<option value="' + w + '"' + (w === 3 ? ' selected' : '') + '>' + w + '</option>').join('') + '</select><button class="btn" id="d-link">' + T('linkBtn') + '</button></div><p class="hint">' + T('linkHint') + '</p>' : '') +
@@ -1787,6 +1990,7 @@ function renderDetail(){
   ['#d-role', '#d-role-en'].forEach(sel => { const r = $(sel); if (r) r.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('#d-save').click(); }); });
   ['#d-name', '#d-name-en'].forEach(sel => $(sel).addEventListener('keydown', e => { if (e.key === 'Enter') $('#d-save').click(); }));
   armDelete($('#d-del'), () => deleteNode(n.id));
+  const dm = $('#d-merge'); if (dm) dm.onclick = () => mergeDialog(n.id);
   el.querySelectorAll('ul.conn li').forEach(li => {
     const l = linkById(li.dataset.l);
     const r = li.querySelector('.cw');
@@ -1848,6 +2052,7 @@ function renderAnalysis(){
   const wmax = Math.max(1, ...A.wdist);
   el.innerHTML =
     '<div class="row" style="margin:0 0 10px"><button class="btn sm" id="aXlsx">⬇ Excel</button><button class="btn sm" id="aReport">⬇ ' + (LANG === 'en' ? 'Report' : 'รายงาน') + '</button></div>' +
+    ((S.rawLinks || []).some(isInv) ? '<p class="muted" style="font-size:12px;margin:-4px 0 8px">✉️ ' + esc(T('an_invNote', S.rawLinks.filter(isInv).length)) + '</p>' : '') +
     '<div class="kpis"><div class="kpi"><b>' + A.cnt('issue') + '</b><span>' + T('types_issue') + '</span></div><div class="kpi"><b>' + A.cnt('org') + '</b><span>' + T('types_org') + '</span></div><div class="kpi"><b>' + A.cnt('person') + '</b><span>' + T('types_person') + '</span></div>' +
     '<div class="kpi"><b>' + A.E + '</b><span>' + T('k_links') + '</span></div><div class="kpi"><b>' + A.avgDeg.toFixed(1) + '</b><span>' + T('k_avg') + '</span></div><div class="kpi"><b>' + (A.dens*100).toFixed(1) + '%</b><span>' + T('k_dens') + '</span></div>' +
     '<div class="kpi"><b>' + A.avgW.toFixed(1) + '</b><span>' + T('k_avgw') + '</span></div><div class="kpi"><b>' + A.comp + '</b><span>' + T('k_comp') + '</span></div><div class="kpi"><b>' + A.iso.length + '</b><span>' + T('k_iso') + '</span></div></div>' +
@@ -2041,7 +2246,7 @@ function feedToGraph(feed, baseData){
   const persons = [];
   (feed.responses || []).forEach(r => {
     const me = touch(r.org); if (!me) return;
-    const o = org[me]; o.resp++;
+    const o = org[me]; o.resp++; o.last = Math.max(o.last || 0, Date.parse(r.time) || 0);
     if (r.otype && !o.otype) o.otype = r.otype;
     (r.sectors || []).forEach(s => { if (SECK.includes(s) && !o.sectors.includes(s)) o.sectors.push(s); });
     (r.partners || []).forEach(p => { const k = touch(p.org); if (!k) return; org[k].by.add(r.org); kwSectors(p.issue).forEach(s => org[k].kw.add(s)); addPair('work', me, k, p.issue); });
@@ -2080,7 +2285,8 @@ function feedToGraph(feed, baseData){
     nodes[id] = {name:p.name, name_en:'', type:'person', role:'', note:T('fd_resp'), status:'confirmed_org', created:now};
     links['fl_' + fHash('per|' + id)] = {s:id, t:oid(p.org), w:3, label:T('fd_resp'), status:'confirmed_org', created:now};
   });
-  return {nodes, links};
+  const recent = {}; Object.keys(org).forEach(k => { if (org[k].resp && org[k].last) recent[oid(k)] = org[k].last; });
+  return {nodes, links, recent};
 }
 
 async function syncFeed(feed){
@@ -2088,6 +2294,7 @@ async function syncFeed(feed){
   let raw = {}; try { raw = JSON.parse(localStorage.getItem('nannetwork-v3') || '{}') || {}; } catch(e){}
   const bd = await loadFeedBase();
   const g = feedToGraph(feed, bd);
+  FEED_RECENT = g.recent || {};
   const proj = {name:FEED.name || TH('fd_proj'), name_en:EN('fd_proj'), desc:TH('fd_desc', feed.count || 0) + (bd && bd.name ? TH('fd_basedesc', bd.name) : ''), created:(raw[base] && raw[base].created) || 1764000000000};
   const strip = o => { const c = Object.assign({}, o); delete c.created; delete c.a; delete c.id; return JSON.stringify(c); };
   const ops = [];
@@ -2095,6 +2302,7 @@ async function syncFeed(feed){
   const put = (col, id, body) => {
     const path = base + '/' + col + '/' + id, old = raw[path];
     const doc = col === 'nodes' ? nodeBody(body) : linkBody(body);
+    if (old && old.ed) return;   // edited by hand in the app — keep the person's version
     if (old){ doc.created = old.created || doc.created; if (old.a != null) doc.a = old.a; }
     if (!old || strip(old) !== strip(doc)) ops.push([path, doc]);
   };
@@ -2102,7 +2310,7 @@ async function syncFeed(feed){
   Object.entries(g.links).forEach(([id, b]) => put('links', id, b));
   Object.keys(raw).forEach(k => {
     const m = k.match(/^projects\/([^/]+)\/(nodes|links)\/((?:f[olsp]|b)_[A-Za-z0-9_\-]+)$/);
-    if (m && m[1] === pid && !(m[2] === 'nodes' ? g.nodes : g.links)[m[3]]) ops.push([k, null]);
+    if (m && m[1] === pid && !(m[2] === 'nodes' ? g.nodes : g.links)[m[3]] && !(raw[k] && raw[k].ed)) ops.push([k, null]);
   });
   if (!ops.length) return 0;
   if (STORE.setMany) await STORE.setMany(ops);
@@ -2126,10 +2334,12 @@ async function pollFeed(){
     const feed = await r.json(); if (!feed || !Array.isArray(feed.responses)) throw new Error('bad feed');
     feedFormUrl = FEED.formUrl || feed.formUrl || '';
     const prev = feedCount; feedCount = feed.count != null ? feed.count : feed.responses.length; feedDiag = feed.diag || null;
-    await syncFeed(feed);
+    if (S.mode === 'local') await syncFeed(feed); else await overlayFeed(feed);
+    updateRecent();
     if (prev < 0 && (HASH0 === '#p-' + FEED.projectId || !HASH0) && S.pid !== FEED.projectId){ openProject(FEED.projectId); renderProjSel(FEED.projectId); }
     feedLast = Date.now(); renderFeedChip(false);
-    if (prev >= 0 && feedCount > prev) toast(T('fd_new', feedCount - prev));
+    if (prev >= 0 && feedCount > prev){ const last = (feed.responses || []).slice().sort((a, b) => (Date.parse(a.time) || 0) - (Date.parse(b.time) || 0)).pop(); toast(last && last.org ? T('fd_newFrom', last.org) : T('fd_new', feedCount - prev), 5000); }
+    if (PRES) presDraw();
   } catch(e){ console.warn('feed', e); renderFeedChip(true); }
 }
 function showQR(){
@@ -2142,13 +2352,202 @@ function showQR(){
   $('#qrOv').style.display = 'flex';
 }
 function startFeed(){
-  if (!FEED || S.mode !== 'local') return;
+  if (!FEED || S.mode === 'claude' || startFeed.on) return; startFeed.on = true;
   $('#feedChip').onclick = showQR;
   $('#qrX').onclick = () => { $('#qrOv').style.display = 'none'; };
   $('#qrOv').onclick = e => { if (e.target.id === 'qrOv') $('#qrOv').style.display = 'none'; };
   renderFeedChip(false);
   pollFeed();
   setInterval(pollFeed, Math.max(10, FEED.refreshSec) * 1000);
+  setInterval(updateRecent, 60000);
+}
+
+/* ---------- shared (Firebase) mode: the survey project is built in memory, edits are stored on top ---------- */
+let FEEDV = null;
+function feedVirtualProj(){ return {id:FEED.projectId, name:FEED.name || TH('fd_proj'), name_en:EN('fd_proj'), desc:'', created:1764000000000, virtual:true}; }
+async function overlayFeed(feed){
+  const bd = await loadFeedBase();
+  const g = feedToGraph(feed, bd);
+  FEED_RECENT = g.recent || {};
+  FEEDV = {nodes:Object.entries(g.nodes).map(([id, b]) => Object.assign(nodeBody(b), {id})), links:Object.entries(g.links).map(([id, b]) => Object.assign(linkBody(b), {id}))};
+  if (!S.projects.some(p => p.id === FEED.projectId)){ S.projects.push(feedVirtualProj()); renderProjSel(S.pid); }
+  if (S.pid === FEED.projectId) mergeStoreAndFeed();
+}
+function mergeStoreAndFeed(){
+  let N = S.storeNodes || [], L = S.storeLinks || [];
+  if (FEEDV && FEED && S.pid === FEED.projectId && S.mode !== 'local'){
+    const nid = new Set(N.map(n => n.id)), lid = new Set(L.map(l => l.id));
+    N = FEEDV.nodes.filter(n => !nid.has(n.id)).concat(N);
+    L = FEEDV.links.filter(l => !lid.has(l.id)).concat(L);
+  }
+  S.rawNodes = N.filter(n => TYPES[n.type]); S.rawLinks = L;
+  applyNodeFilter(); renderAll();
+}
+
+/* ---------- recent responses (pulse) + deep link ?q=<organisation> ---------- */
+let FEED_RECENT = {};
+const RECENT_MS = 15 * 60 * 1000;
+function updateRecent(){
+  const now = Date.now(), R = new Set();
+  Object.entries(FEED_RECENT || {}).forEach(([id, t]) => { if (now - t < RECENT_MS) R.add(id); });
+  const changed = !S.recentIds || R.size !== S.recentIds.size || [...R].some(x => !S.recentIds.has(x));
+  S.recentIds = R; if (changed) markRecent();
+}
+let DEEP = (() => { try { return new URLSearchParams(location.search).get('q') || ''; } catch(e){ return ''; } })(), DEEP_T = Date.now();
+function applyDeepLink(){
+  if (!DEEP || !S.nodes.length) return;
+  if (Date.now() - DEEP_T > 90000){ DEEP = ''; return; }
+  const h = searchHits(DEEP).filter(n => n.type !== 'person')[0]; if (!h) return;
+  DEEP = '';
+  setTimeout(() => { select({kind:'node', id:h.id}); centerOn(h.id); showTab('detail'); }, 400);
+}
+
+/* ---------- presentation mode (event day) ---------- */
+let PRES = null;
+function hasForeign(){ return S.nodes.some(n => n.type === 'org' && (countryOf(n) !== 'TH' || n.otype === 'intl')); }
+function presViews(){ return ['cluster', 'map', 'ring'].concat(hasForeign() ? ['world'] : []); }
+function qrInto(el, url){
+  const draw = () => { try { const q = qrcode(0, 'M'); q.addData(url); q.make(); el.innerHTML = q.createSvgTag({cellSize:6, margin:1, scalable:true}); } catch(e){ el.textContent = ''; } };
+  if (typeof qrcode === 'function') draw(); else { const s = document.createElement('script'); s.src = 'qrcode.min.js'; s.onload = draw; document.head.appendChild(s); }
+}
+function presStart(){
+  if (PRES) return;
+  document.body.classList.add('present'); select(null);
+  try { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); } catch(e){}
+  PRES = {paused:false, timer:setInterval(() => presNext(false), 30000)};
+  if (S.view === 'ring' && presViews()[0] !== 'ring') setView('cluster');
+  presDraw(true);
+  setTimeout(() => { renderGraph(); zoomFit(true); }, 350);
+}
+function presStop(){
+  if (!PRES) return;
+  clearInterval(PRES.timer); PRES = null;
+  document.body.classList.remove('present');
+  try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch(e){}
+  setTimeout(() => { renderGraph(); zoomFit(true); }, 350);
+}
+function presNext(manual){
+  if (!PRES || (PRES.paused && !manual)) return;
+  const V = presViews(), i = V.indexOf(S.view);
+  setView(V[(i + 1) % V.length]); zoomFit(true); presDraw();
+}
+function presDraw(full){
+  const bar = $('#presBar'); if (!bar || !PRES) return;
+  const p = S.projects.find(x => x.id === S.pid) || {};
+  const nOrg = S.nodes.filter(n => n.type === 'org').length;
+  if (full || !bar.dataset.ok){
+    bar.innerHTML = '<div class="pt"></div><div class="pn"><b id="pCount"></b><span id="pCountL"></span></div>' +
+      '<div class="pq" id="pQr"></div><div class="ps" id="pScan"></div>' +
+      '<div class="pc"><button id="pPause"></button><button id="pNext" title="next">⏭</button><button id="pExit" title="exit">✕</button></div>';
+    bar.dataset.ok = '1';
+    $('#pPause').onclick = () => { PRES.paused = !PRES.paused; presDraw(); };
+    $('#pNext').onclick = () => presNext(true);
+    $('#pExit').onclick = presStop;
+    if (feedFormUrl) qrInto($('#pQr'), feedFormUrl);
+  }
+  bar.querySelector('.pt').textContent = pn(p);
+  $('#pCount').textContent = feedCount >= 0 && S.pid === (FEED && FEED.projectId) ? feedCount : nOrg;
+  $('#pCountL').textContent = feedCount >= 0 && S.pid === (FEED && FEED.projectId) ? T('pr_resp', nOrg) : T('pr_orgs');
+  $('#pScan').textContent = feedFormUrl ? T('pr_scan') : '';
+  $('#pPause').textContent = PRES.paused ? '▶' : '⏸';
+}
+
+/* ---------- snapshots + before / after report ---------- */
+const snPath = id => 'projects/' + S.pid + '/snapshots/' + id;
+function listSnaps(){
+  return new Promise(res => { let done = false, un = null;
+    un = STORE.subCol('projects/' + S.pid + '/snapshots', l => { if (done) return; done = true; res(l.sort((a, b) => (b.t || 0) - (a.t || 0))); setTimeout(() => { try { un && un(); } catch(e){} }, 0); }, () => { if (!done){ done = true; res([]); } });
+    setTimeout(() => { if (!done){ done = true; res([]); } }, 6000);
+  });
+}
+// people are not stored in snapshots (privacy) — only their number
+function snapOf(nodes, links){
+  const keep = nodes.filter(n => n.type !== 'person'), ids = new Set(keep.map(n => n.id));
+  return {n:keep.map(n => ({i:n.id, nm:n.name || '', en:n.name_en || '', ty:n.type, ot:n.otype || '', sc:(n.sectors || []).slice()})),
+    l:links.filter(l => ids.has(l.s) && ids.has(l.t) && l.s !== l.t).map(l => ({s:l.s, t:l.t, w:W(l), st:l.status || '', k:l.kind || '', lb:String(l.label || '').slice(0, 160)})),
+    pc:nodes.filter(n => n.type === 'person').length};
+}
+async function saveSnapshot(){
+  if (!needData()) return;
+  const d = new Date(), label = prompt(T('sn_label'), T('sn_default', d.toLocaleString(LANG === 'en' ? 'en-GB' : 'th-TH')));
+  if (label === null) return;
+  const id = 's' + d.getTime().toString(36);
+  await write(() => STORE.set(snPath(id), Object.assign({label:label || id, t:d.getTime()}, snapOf(S.nodes, S.links))));
+  toast(T('sn_saved'));
+}
+async function compareDialog(){
+  if (!needData()) return;
+  const snaps = await listSnaps();
+  const opts = [];
+  if (FEED && S.pid === FEED.projectId && feedBase) opts.push(['@base', T('cmp_base')]);
+  snaps.forEach(s => opts.push([s.id, (s.label || s.id) + ' · ' + new Date(s.t).toLocaleString(LANG === 'en' ? 'en-GB' : 'th-TH')]));
+  if (!opts.length){ modal('<h3>' + esc(T('cmp_title')) + '</h3><p>' + esc(T('cmp_none')) + '</p><div class="row"><button class="btn primary" id="cmSnap">📸 ' + esc(T('sn_btn')) + '</button><button class="btn" id="cmX">' + esc(T('close')) + '</button></div>');
+    $('#cmX').onclick = closeModal; $('#cmSnap').onclick = () => { closeModal(); saveSnapshot(); }; return; }
+  modal('<h3>' + esc(T('cmp_title')) + '</h3><p class="muted" style="font-size:13px">' + esc(T('cmp_hint')) + '</p>' +
+    '<label>' + esc(T('cmp_from')) + '<select id="cmFrom">' + opts.map(o => '<option value="' + esc(o[0]) + '">' + esc(o[1]) + '</option>').join('') + '</select></label>' +
+    '<div class="row"><button class="btn primary" id="cmGo">⬇ ' + esc(T('cmp_go')) + '</button>' + (S.canWrite && snaps.length ? '<button class="btn danger" id="cmDel">' + esc(T('sn_del')) + '</button>' : '') + '<button class="btn" id="cmX">' + esc(T('close')) + '</button></div>');
+  $('#cmX').onclick = closeModal;
+  const del = $('#cmDel'); if (del) armDelete(del, async () => { const v = $('#cmFrom').value; if (v === '@base') return; await write(() => STORE.del(snPath(v))); closeModal(); toast(T('deleted')); });
+  $('#cmGo').onclick = () => {
+    const v = $('#cmFrom').value; let base;
+    if (v === '@base'){ const g = feedToGraph({responses:[]}, feedBase); base = snapOf(Object.entries(g.nodes).map(([id, b]) => Object.assign({}, b, {id})), Object.entries(g.links).map(([id, b]) => Object.assign({}, b, {id}))); base.label = T('cmp_base'); base.t = 0; }
+    else { base = snaps.find(s => s.id === v); }
+    closeModal(); if (base) exportCompare(base);
+  };
+}
+function gStats(nodes, links){
+  const ids = new Set(nodes.map(n => n.i)), L = links.filter(l => ids.has(l.s) && ids.has(l.t) && l.k !== 'invite');
+  const deg = {}; nodes.forEach(n => deg[n.i] = 0); L.forEach(l => { deg[l.s]++; deg[l.t]++; });
+  const orgs = nodes.filter(n => n.ty === 'org'), oid = new Set(orgs.map(n => n.i)), OL = L.filter(l => oid.has(l.s) && oid.has(l.t));
+  const by = st => OL.filter(l => st(l.st)).length;
+  const par = {}; const f = x => par[x] === x ? x : (par[x] = f(par[x])); nodes.forEach(n => par[n.i] = n.i);
+  L.forEach(l => { par[f(l.s)] = f(l.t); });
+  const comp = new Set(orgs.map(n => f(n.i))).size;
+  const sec = {}; SECK.forEach(k => sec[k] = orgs.filter(n => (n.sc || []).includes(k)).length);
+  return {orgs:orgs.length, issues:nodes.filter(n => n.ty === 'issue').length, links:L.length, work:by(s => s !== 'wish' && s !== 'dataneed'), wish:by(s => s === 'wish'), data:by(s => s === 'dataneed'),
+    iso:orgs.filter(n => !deg[n.i]).length, comp, deg, sec, dens:orgs.length > 1 ? 2 * L.length / (orgs.length * (orgs.length - 1)) : 0};
+}
+function exportCompare(base){
+  const p = S.projects.find(x => x.id === S.pid) || {};
+  const cur = snapOf(S.nodes, S.links);
+  const A = gStats(base.n, base.l), B = gStats(cur.n, cur.l);
+  const bIds = new Set(base.n.map(n => n.i)), bKeys = new Set(base.n.map(n => fKey(n.nm)));
+  const nm = Object.fromEntries(cur.n.map(n => [n.i, LANG === 'en' && n.en ? n.en : n.nm]).concat(base.n.filter(n => !cur.n.some(c => c.i === n.i)).map(n => [n.i, n.nm])));
+  const newOrgs = cur.n.filter(n => n.ty === 'org' && !bIds.has(n.i) && !bKeys.has(fKey(n.nm)));
+  const pk = l => [l.s, l.t].sort().join('|') + '|' + (l.st === 'wish' ? 'w' : l.st === 'dataneed' ? 'd' : 'k');
+  const bLinks = new Set(base.l.map(pk));
+  const curOrg = new Set(cur.n.filter(n => n.ty === 'org').map(n => n.i));
+  const newL = cur.l.filter(l => l.k !== 'invite' && curOrg.has(l.s) && curOrg.has(l.t) && !bLinks.has(pk(l)));
+  const NW = newL.filter(l => l.st !== 'wish' && l.st !== 'dataneed'), NF = newL.filter(l => l.st === 'wish'), ND = newL.filter(l => l.st === 'dataneed');
+  const gain = cur.n.filter(n => n.ty === 'org').map(n => ({n, a:A.deg[n.i] || 0, b:B.deg[n.i] || 0})).filter(x => x.b > x.a).sort((x, y) => (y.b - y.a) - (x.b - x.a) || y.b - x.b).slice(0, 20);
+  const wasIso = cur.n.filter(n => n.ty === 'org' && bIds.has(n.i) && !(A.deg[n.i]) && B.deg[n.i] > 0);
+  const date = new Date().toLocaleString(LANG === 'en' ? 'en-GB' : 'th-TH'), since = base.t ? new Date(base.t).toLocaleString(LANG === 'en' ? 'en-GB' : 'th-TH') : '';
+  const tbl = (head, rows) => '<table><thead><tr>' + head.map(h => '<th>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' + rows.map(r => '<tr>' + r.map(c => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
+  const dlt = (a, b, f) => { const d = b - a; f = f || (x => x); return d === 0 ? '0' : (d > 0 ? '+' : '') + f(d); };
+  const kpi = [[T('types_org'), A.orgs, B.orgs], [T('cmp_work'), A.work, B.work], [T('cmp_wish'), A.wish, B.wish], [T('cmp_data'), A.data, B.data], [T('k_iso'), A.iso, B.iso], [T('k_comp'), A.comp, B.comp]];
+  const lrow = l => [nm[l.s] || l.s, nm[l.t] || l.t, l.lb || ''];
+  const html = '<!DOCTYPE html><html lang="' + LANG + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<title>' + esc(T('cmp_rTitle') + ' · ' + pn(p)) + '</title><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">' +
+    '<style>body{font-family:"IBM Plex Sans Thai",Tahoma,sans-serif;color:#2d2a26;max-width:980px;margin:24px auto;padding:0 20px;font-size:14px;line-height:1.5}h1{font-size:25px;margin:0}' +
+    'h2{font-size:18px;margin:26px 0 8px;border-bottom:2px solid #1f5f3c;padding-bottom:4px;break-after:avoid}.muted{color:#7a7268}' +
+    '.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px}.kpi{border:1px solid #e7e1d8;border-radius:10px;padding:8px 10px}.kpi b{font-size:22px}.kpi i{font-style:normal;color:#7a7268;font-size:13px}.kpi .d{font-weight:700;color:#1f5f3c;margin-left:6px}.kpi span{display:block;font-size:12px;color:#7a7268}' +
+    'table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}th,td{border-bottom:1px solid #eee5d8;padding:5px 6px;text-align:left;vertical-align:top}th{background:#f3f8f4}' +
+    '.diagram svg{width:100%;height:auto;border:1px solid #e7e1d8;border-radius:12px}.btn{position:fixed;right:18px;top:18px;background:#1f5f3c;color:#fff;border:0;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}' +
+    '@media print{.btn{display:none}body{margin:0}table,tr{break-inside:avoid}}</style></head><body>' +
+    '<button class="btn" onclick="window.print()">' + esc(T('r_print')) + '</button>' +
+    '<h1>' + esc(T('cmp_rTitle')) + ': ' + esc(pn(p)) + '</h1><p class="muted">' + esc(T('cmp_rSub', base.label || '', since)) + '<br>' + esc(T('r_gen', date)) + '</p>' +
+    '<h2>' + esc(T('cmp_sum')) + '</h2><div class="kpis">' + kpi.map(k => '<div class="kpi"><i>' + esc(k[1]) + ' →</i> <b>' + esc(k[2]) + '</b><span class="d">' + esc(dlt(k[1], k[2])) + '</span><span>' + esc(k[0]) + '</span></div>').join('') + '</div>' +
+    '<p class="muted" style="font-size:12.5px">' + esc(T('cmp_note')) + '</p>' +
+    '<h2>' + esc(T('cmp_sec')) + '</h2>' + tbl([T('c_sector'), T('cmp_before'), T('cmp_after'), '±'], SECK.map(k => [secName(k), A.sec[k], B.sec[k], dlt(A.sec[k], B.sec[k])])) +
+    '<h2>' + esc(T('cmp_newOrgs', newOrgs.length)) + '</h2>' + (newOrgs.length ? tbl([T('x_org'), T('x_sectors'), T('cmp_links')], newOrgs.map(n => [nm[n.i], (n.sc || []).map(secName).join(', '), B.deg[n.i] || 0])) : '<p class="muted">—</p>') +
+    '<h2>' + esc(T('cmp_newWork', NW.length)) + '</h2>' + (NW.length ? tbl([T('x_from'), T('x_to'), T('x_rel')], NW.map(lrow)) : '<p class="muted">—</p>') +
+    '<h2>' + esc(T('cmp_newWish', NF.length)) + '</h2>' + (NF.length ? tbl([T('cmp_who'), T('cmp_withWhom'), T('cmp_issue')], NF.map(lrow)) : '<p class="muted">—</p>') +
+    '<h2>' + esc(T('cmp_newData', ND.length)) + '</h2>' + (ND.length ? tbl([T('cmp_needer'), T('cmp_provider'), T('cmp_what')], ND.map(lrow)) : '<p class="muted">—</p>') +
+    '<h2>' + esc(T('cmp_gain')) + '</h2>' + (gain.length ? tbl([T('x_org'), T('cmp_before'), T('cmp_after'), '±'], gain.map(x => [nm[x.n.i], x.a, x.b, '+' + (x.b - x.a)])) : '<p class="muted">—</p>') +
+    (wasIso.length ? '<h2>' + esc(T('cmp_wasIso', wasIso.length)) + '</h2><p>' + wasIso.map(n => esc(nm[n.i])).join(', ') + '</p>' : '') +
+    '<h2>' + esc(T('r_diagram')) + '</h2><div class="diagram">' + buildSvg().replace(/ width="1600" height="1600"/, '') + '</div>' +
+    '</body></html>';
+  saveFile(fileBase('before-after') + '.html', new Blob([html], {type:'text/html'}));
 }
 
 /* ---------- downloads ---------- */
@@ -2378,6 +2777,13 @@ function bindUI(){
   $('#colorMode').onchange = e => { S.colorMode = e.target.value; try { localStorage.setItem('nannetwork-v3-color', S.colorMode); } catch(_){} renderGraph(); };
   $('#invBtn').onclick = () => { S.invOnly = !S.invOnly; CKEY = ''; MKEY = ''; applyNodeFilter(); renderAll(); };
   $('#invPplBtn').onclick = () => { S.showInvitees = !S.showInvitees; CKEY = ''; MKEY = ''; applyNodeFilter(); renderAll(); };
+  $('#seedFb').onclick = () => importFromUrl('data.json');
+  $('#presBtn').onclick = () => PRES ? presStop() : presStart();
+  $('#snapBtn').onclick = saveSnapshot;
+  $('#cmpBtn').onclick = compareDialog;
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && PRES) presStop(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && PRES) presStop(); });
+  $('#invLinkBtn').onclick = () => { S.showInvLinks = !S.showInvLinks; try { localStorage.setItem('nannetwork-v3-invl', S.showInvLinks ? '1' : '0'); } catch(e){} CKEY = ''; MKEY = ''; applyNodeFilter(); renderAll(); };
   $('#lblMode').onchange = e => { S.lblMode = e.target.value; renderGraph(); };
   $('#zIn').onclick = () => zoomBy(1.3); $('#zOut').onclick = () => zoomBy(1/1.3); $('#zFit').onclick = () => zoomFit();
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
