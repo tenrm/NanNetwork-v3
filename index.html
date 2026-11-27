@@ -700,6 +700,10 @@ function applyNodeFilter(){
   let ns = (S.rawNodes || []).filter(n => !(n.type === 'person' && n.invited && !S.showInvitees));
   if (S.invOnly){
     const keep = new Set(ns.filter(n => n.type === 'org' && n.invited).map(n => n.id));
+    // also keep hub organisations linked to many invited organisations (e.g. มูลนิธิฮักเมืองน่าน)
+    const hubN = {};
+    (S.rawLinks || []).forEach(l => { if (keep.has(l.s) && !keep.has(l.t)) hubN[l.t] = (hubN[l.t] || 0) + 1; if (keep.has(l.t) && !keep.has(l.s)) hubN[l.s] = (hubN[l.s] || 0) + 1; });
+    ns.forEach(n => { if (n.type === 'org' && (hubN[n.id] || 0) >= 5) keep.add(n.id); });
     (S.rawLinks || []).forEach(l => { const a = ns.find(x => x.id === l.s), b = ns.find(x => x.id === l.t); if (!a || !b) return;
       if (a.type === 'person' && keep.has(b.id)) keep.add(a.id); if (b.type === 'person' && keep.has(a.id)) keep.add(b.id); });
     ns = ns.filter(n => keep.has(n.id));
