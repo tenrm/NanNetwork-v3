@@ -1,0 +1,2406 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nan Network v3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script>window.NAN_FIREBASE_CONFIG = window.NAN_FIREBASE_CONFIG || null;</script>
+<script src="config.js?v=20261128" onerror="void 0"></script>
+<style>
+:root{
+  --issue:#FED7AA; --issue-s:#E07B2A; --issue-bg:#FFF4E8;
+  --org:#FDE68A;   --org-s:#C99A06;   --org-bg:#FFFBEA;
+  --person:#BBF7D0;--person-s:#1F9D55;--person-bg:#F1FBF4;
+  --ink:#2d2a26; --muted:#7a7268; --line:#e7e1d8; --panel:#fffdf9; --bg:#f7f4ef;
+  --accent:#b45309; --link:#7c6f5d; --danger:#b42318;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"IBM Plex Sans Thai",system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;line-height:1.15;margin-right:8px}
+.brand b{font-size:17px}
+.brand span{font-size:12px;color:var(--muted)}
+.brand .vtag{font-size:11px;background:#2f6f4e;color:#fff;border-radius:8px;padding:1px 7px;vertical-align:middle}
+.brand .v1link{font-size:11px;font-weight:400;color:var(--muted);margin-left:4px}
+.brand .v1link:hover{color:inherit}
+.proj{display:flex;align-items:center;gap:6px}
+.proj select{min-width:220px;max-width:340px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.spacer{flex:1}
+.pill{font-size:12px;padding:4px 10px;border-radius:999px;background:#eef2f0;color:#3c5a49;white-space:nowrap}
+.pill.warn{background:#fff3df;color:#8a5300}
+.pill.off{background:#f1efec;color:#6b645b}
+.pill.err{background:#fde8e6;color:var(--danger)}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:#cfc6b8;background:#fffaf2}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#9a4708}
+.btn.danger{color:var(--danger)}
+.btn.danger.armed{background:var(--danger);color:#fff;border-color:var(--danger)}
+.btn.sm{padding:3px 8px;font-size:12px}
+.btn.on{background:#3d3a35;color:#fff;border-color:#3d3a35}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+main{display:grid;grid-template-columns:270px 1fr 340px;height:calc(100vh - 58px);min-height:520px}
+aside{background:var(--panel);overflow:auto;padding:14px}
+aside.left{border-right:1px solid var(--line)}
+aside.right{border-left:1px solid var(--line);padding:0;display:flex;flex-direction:column}
+.sec{margin-bottom:18px}
+.sec h3{font-size:13px;margin:0 0 8px;color:var(--muted);font-weight:600;letter-spacing:.02em}
+.types{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:6px}
+.types button{border:2px solid transparent;border-radius:8px;padding:6px 2px;cursor:pointer;font-size:13px}
+.types button[data-type=issue]{background:var(--issue)}
+.types button[data-type=org]{background:var(--org)}
+.types button[data-type=person]{background:var(--person)}
+.types button.sel{border-color:var(--ink)}
+input[type=text],input[type=search],textarea,select{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#fff}
+textarea{resize:vertical}
+input[type=range]{accent-color:var(--accent)}
+label{display:block;font-size:12px;color:var(--muted);margin:8px 0 3px}
+label>input,label>textarea,label>select{margin-top:3px;color:var(--ink);font-size:14px}
+.row{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.hint{font-size:12px;color:var(--muted);margin:6px 0 0}
+.legend div{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;flex:none;border:1.5px solid}
+.dot.issue{background:var(--issue);border-color:var(--issue-s)}
+.dot.org{background:var(--org);border-color:var(--org-s)}
+.dot.person{background:var(--person);border-color:var(--person-s)}
+.legend #wlegend{display:block}
+.wl{display:flex;white-space:nowrap;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin:3px 0}
+.wl i{display:inline-block;width:44px;background:var(--link);border-radius:4px}
+.stage{position:relative;overflow:hidden;background:#fff}
+#net{width:100%;height:100%;display:block;cursor:grab;user-select:none}
+#net.connect{cursor:crosshair}
+.ovl{position:absolute;pointer-events:none}
+.key{top:10px;left:12px;background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:12px;display:flex;gap:12px}
+.key span{display:flex;align-items:center;gap:5px}
+.zoom{position:absolute;right:12px;top:10px;display:flex;flex-direction:column;gap:4px}
+.zoom button{width:32px;height:32px;padding:0;font-size:16px}
+.banner{position:absolute;left:50%;transform:translateX(-50%);top:10px;background:#3d3a35;color:#fff;font-size:13px;padding:6px 12px;border-radius:999px;display:none;pointer-events:auto}
+.banner button{margin-left:8px;background:transparent;border:1px solid #fff8;color:#fff;border-radius:999px;padding:1px 8px;cursor:pointer}
+.banner.fb{top:auto;bottom:14px;background:#9a4708;max-width:92%;text-align:center}
+.fchips{display:flex;flex-wrap:wrap;gap:5px}
+.fchip{border:1px solid var(--issue);background:var(--issue-bg);border-radius:999px;padding:3px 10px;cursor:pointer;font-size:12.5px}
+.fchip:hover{border-color:var(--issue-s)}
+.fchip.on{background:var(--issue);border-color:var(--issue-s);font-weight:600}
+.empty{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;pointer-events:none}
+.empty>div{background:rgba(255,255,255,.94);border:1px dashed #cfc6b8;border-radius:14px;padding:18px 22px;max-width:360px;pointer-events:auto}
+#tip{position:absolute;pointer-events:none;background:#2d2a26;color:#fff;font-size:12px;padding:7px 9px;border-radius:8px;max-width:260px;display:none;line-height:1.45;z-index:5}
+#tip b{font-size:13px}
+.tabs{display:flex;border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:2}
+.tabs button{flex:1;border:0;background:none;padding:10px 4px;cursor:pointer;font-size:13px;color:var(--muted);border-bottom:2px solid transparent}
+.tabs button.sel{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+.tab{padding:14px;display:none;overflow:auto;flex:1}
+.tab.sel{display:block}
+.muted{color:var(--muted)}
+.det-head{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.det-title{font-size:18px;font-weight:600;margin:4px 0 2px;word-break:break-word}
+.sres{display:none;border:1px solid var(--line);border-radius:10px;background:#fff;margin:4px 0 8px;max-height:300px;overflow:auto;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.sres .it{display:flex;gap:8px;align-items:flex-start;padding:6px 10px;cursor:pointer;font-size:13px;border-bottom:1px solid #f3efe8}
+.sres .it:last-child{border-bottom:0}
+.sres .it:hover,.sres .it.on{background:#f7f2e8}
+.sres .it .dot{margin-top:4px;flex:none}
+.sres .it small{display:block;color:var(--muted);font-size:11.5px}
+.sres .none{padding:8px 10px;color:var(--muted);font-size:13px}
+.info{background:#fffdf8;border:1px solid #efe6d6;border-radius:12px;padding:10px 12px;margin:8px 0 12px;font-size:13.5px;line-height:1.5}
+.info .tag{display:inline-block;color:#fff;border-radius:999px;padding:1px 9px;font-size:12px;margin:0 4px 4px 0}
+.info .sc{display:inline-block;border-radius:999px;padding:1px 8px;font-size:12px;margin:0 4px 4px 0;border:1px solid}
+.info .irole{margin:6px 0 8px;white-space:pre-wrap}
+.info dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:6px 0}
+.info dt{color:var(--muted);font-size:12.5px}
+.info dd{margin:0;word-break:break-word}
+.info h5{margin:10px 0 4px;font-size:13px}
+.info ul{margin:0;padding-left:18px}
+.info li{margin:3px 0}
+.info li .muted{font-size:12px}
+.info .cl{list-style:none;padding:0}
+.info .cl li{display:flex;gap:6px;align-items:flex-start}
+.info .cl li .dot{margin-top:5px;flex:none}
+.info .cl em{color:var(--muted);font-style:normal;font-size:12.5px}
+details.editbox{margin-top:6px}
+details.editbox>summary{cursor:pointer;font-size:13px;color:var(--muted);padding:4px 0}
+h4{font-size:13px;margin:16px 0 6px}
+ul.conn{list-style:none;margin:0;padding:0}
+ul.conn li{display:grid;grid-template-columns:14px 1fr 70px 16px 20px;gap:6px;align-items:center;padding:5px 0;border-bottom:1px solid #f0ebe3;font-size:13px}
+ul.conn li a{color:var(--ink);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ul.conn li a:hover{text-decoration:underline}
+ul.conn input[type=range]{width:70px}
+.x{border:0;background:none;color:#a59c90;cursor:pointer;font-size:16px;padding:0}
+.x:hover{color:var(--danger)}
+.addlink{display:grid;grid-template-columns:1fr 56px auto;gap:6px;margin-top:8px}
+.role-card{border:1px solid var(--line);border-left:5px solid var(--org-s);background:#fff;border-radius:10px;padding:9px 11px;margin-bottom:9px;cursor:pointer}
+.role-card:hover{background:#fffdf3}
+.role-card.sel{box-shadow:0 0 0 2px var(--org-s) inset}
+.rc-h{display:flex;align-items:center;gap:6px}
+.rc-h b{flex:1;font-size:14px}
+.rc-h small{color:var(--muted)}
+.rc-role{font-size:13px;margin:5px 0;white-space:pre-wrap;line-height:1.5}
+.rc-role i{color:#b0a698}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.chip{font-size:11.5px;padding:1px 7px;border-radius:999px;border:1px solid}
+.chip.issue{background:var(--issue-bg);border-color:var(--issue)}
+.chip.person{background:var(--person-bg);border-color:var(--person)}
+.chip.org{background:var(--org-bg);border-color:var(--org)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px}
+.kpi b{display:block;font-size:20px}
+.kpi span{font-size:11.5px;color:var(--muted)}
+.bars .b{display:grid;grid-template-columns:1fr 90px 34px;gap:6px;align-items:center;font-size:12.5px;padding:3px 0;cursor:pointer}
+.bars .b:hover{background:#faf6ef}
+.bars .b span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:5px}
+.bars .track{height:8px;background:#f1ece4;border-radius:4px;overflow:hidden}
+.bars .fill{height:100%;background:var(--accent);opacity:.75}
+.bars .v{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+table.cov{width:100%;border-collapse:collapse;font-size:12.5px}
+table.cov th,table.cov td{padding:4px 3px;border-bottom:1px solid #f0ebe3;text-align:right}
+table.cov th:first-child,table.cov td:first-child{text-align:left}
+table.cov tr.low td{color:var(--danger)}
+.modal{position:fixed;inset:0;background:rgba(30,25,20,.35);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+.modal>div{background:#fff;border-radius:14px;padding:18px;width:min(520px,100%);max-height:90vh;overflow:auto}
+.modal h3{margin:0 0 6px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#2d2a26;color:#fff;padding:8px 14px;border-radius:999px;font-size:13px;display:none;z-index:30}
+svg text{font-family:"IBM Plex Sans Thai",system-ui,sans-serif}
+.halo{paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round}
+.node{cursor:pointer}
+.link{fill:none;stroke:var(--link);stroke-linecap:round;transition:opacity .15s}
+.linkhit{fill:none;stroke:transparent;stroke-width:14;cursor:pointer}
+footer{display:none}
+@media (max-width:980px){
+  main{grid-template-columns:1fr;height:auto}
+  .stage{height:72vh;order:-1}
+  aside.left,aside.right{border:0;border-top:1px solid var(--line)}
+  aside.right{min-height:420px}
+  .proj select{min-width:160px}
+}
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.lang button{border:0;background:#fff;padding:4px 10px;font-size:12.5px;cursor:pointer;color:var(--muted)}
+.lang button.on{background:#3d3a35;color:#fff}
+.viewsw{position:absolute;top:10px;left:12px;display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff;z-index:3}
+.viewsw button{border:0;background:#fff;padding:5px 12px;font-size:12.5px;cursor:pointer;color:var(--muted)}
+.viewsw button.on{background:#3d3a35;color:#fff}
+.viewsw select.vsel{border:0;border-radius:0;background:#fff;color:var(--muted);font-size:12.5px;padding:5px 26px 5px 12px;cursor:pointer;width:auto;max-width:210px;appearance:auto}
+.viewsw select.vsel.on{background:#3d3a35;color:#fff}
+.viewsw select.vsel option{background:#fff;color:#2d2a26}
+.lblsw{position:absolute;top:10px;display:none;z-index:3;right:70px}
+.lblsw>*{margin:0 4px 4px 0;vertical-align:middle}
+.lblsw select{width:auto;padding:4px 8px;font-size:12px;border-radius:999px}
+.tbtn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer;color:#3d3a35}
+.tbtn.on{background:#1f5f3c;color:#fff;border-color:#1f5f3c}
+.key{top:48px !important}
+.ckey{left:12px;bottom:12px;background:rgba(255,255,255,.93);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:11.5px;max-width:330px;display:none;line-height:1.55}
+.ckey b{font-size:11.5px}
+.ckey summary{cursor:pointer;list-style:revert}
+.ckey{pointer-events:auto}
+.ckey .it{display:inline-flex;align-items:center;gap:4px;margin-right:8px;white-space:nowrap}
+.ckey .sq{display:inline-block;width:10px;height:10px;border-radius:50%}
+.ckey .ln{display:inline-block;width:22px;border-top:2px solid #555}
+.ckey .ln.d{border-top-style:dashed}
+.ckey .ln.w{border-top:2px dotted #2f8f5b}
+.mapbase text{pointer-events:none}
+.mapv path{vector-effect:non-scaling-stroke}
+.ckey .sq.out{border:1.5px dashed #888;background:#fff!important}
+.ckey .ln.dn{border-top:2px dashed #2b6cb0}
+#feedChip{cursor:pointer;background:#e8f3ec;color:#1f5f3c;border:1px solid #b9dcc6}
+#feedChip.err{background:#fdecea;color:#8a1f11;border-color:#f3c1b8}
+#qrOv{position:fixed;inset:0;background:rgba(20,18,15,.55);display:none;align-items:center;justify-content:center;z-index:80}
+#qrOv .box{background:#fff;border-radius:14px;padding:22px 26px;text-align:center;max-width:92vw}
+#qrOv .box h3{margin:0 0 6px;font-size:20px}
+#qrOv .box a{word-break:break-all;font-size:13px}
+#qrOv #qrImg svg{width:min(70vw,420px);height:auto}
+.secchk{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.secchk label{display:inline-flex;align-items:center;gap:4px;margin:0;font-size:12px;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:2px 8px;cursor:pointer}
+.secchk input{margin:0}
+.secchk .sw{width:9px;height:9px;border-radius:50%}
+.dlgrid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.dlgrid .btn{text-align:left;font-size:12.5px;padding:6px 8px;white-space:normal;line-height:1.3}
+.dlgrid .btn small{display:block;color:var(--muted);font-size:11px}
+.dlgrid .btn.wide{grid-column:1 / -1}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><b>Nan Network <span class="vtag">v3</span> <a class="v1link" href="https://tenrm.github.io/NanNetwork-v2/" target="_blank" rel="noopener" data-t="v1link"></a></b><span data-t="subtitle"></span></div>
+  <div class="proj">
+    <select id="projSel" data-ta="projSel"></select>
+    <button class="btn sm" id="projNew" data-t="projNew"></button>
+    <button class="btn sm" id="projEdit" data-t="projEdit"></button>
+  </div>
+  <div class="spacer"></div>
+  <div class="lang" role="group" aria-label="Language"><button data-lang="th">ไทย</button><button data-lang="en">EN</button></div>
+  <span class="pill" id="feedChip" style="display:none"></span>
+  <span class="pill off" id="status">…</span>
+  <button class="btn sm" id="authBtn" style="display:none"></button>
+</header>
+
+<main>
+  <aside class="left">
+    <div class="sec edit-only">
+      <h3 data-t="addTitle"></h3>
+      <div class="types" id="addTypes">
+        <button data-type="issue" class="sel" data-t="type_issue"></button>
+        <button data-type="org" data-t="type_org"></button>
+        <button data-type="person" data-t="type_person"></button>
+      </div>
+      <input type="text" id="addName" maxlength="80">
+      <div class="row"><button class="btn primary" id="addBtn" data-t="addBtn"></button></div>
+    </div>
+
+    <div class="sec">
+      <h3 data-t="tools"></h3>
+      <div class="row" style="margin-top:0">
+        <button class="btn on" id="toolSelect" data-t="toolSelect"></button>
+        <button class="btn edit-only" id="toolConnect" data-t="toolConnect"></button>
+      </div>
+      <p class="hint" id="toolHint"></p>
+    </div>
+
+    <div class="sec">
+      <h3 data-t="searchTitle"></h3>
+      <input type="search" id="search" data-tp="searchPh" autocomplete="off">
+      <div id="searchRes" class="sres"></div>
+      <label><span data-t="minW"></span> <b id="minWv">1</b></label>
+      <input type="range" id="minW" min="1" max="5" value="1" style="width:100%">
+      <label data-t="sizeBy"></label>
+      <select id="sizeBy">
+        <option value="degree" data-t="size_str"></option>
+        <option value="btw" data-t="size_btw"></option>
+        <option value="none" data-t="size_none"></option>
+      </select>
+      <div class="row edit-only"><button class="btn sm" id="autoLayout" data-t="autoLayout"></button></div>
+    </div>
+
+    <div class="sec">
+      <h3 data-t="focusTitle"></h3>
+      <div class="fchips" id="focusChips"></div>
+      <p class="hint" data-t="focusHint"></p>
+      <div class="row"><button class="btn sm" id="focusClear" disabled data-t="showAll"></button></div>
+    </div>
+
+    <div class="sec">
+      <h3 data-t="dlTitle"></h3>
+      <div class="dlgrid">
+        <button class="btn wide" id="dlXlsx"><b data-t="dlXlsx"></b><small data-t="dlXlsxSub"></small></button>
+        <button class="btn wide" id="dlReport"><b data-t="dlReport"></b><small data-t="dlReportSub"></small></button>
+        <button class="btn" id="dlPng"><b>PNG</b><small data-t="dlImg"></small></button>
+        <button class="btn" id="dlSvg"><b>SVG</b><small data-t="dlVec"></small></button>
+      </div>
+      <p class="hint" data-t="dlHint"></p>
+    </div>
+
+    <div class="sec legend">
+      <h3 data-t="legend"></h3>
+      <div><span class="dot issue"></span><span data-t="leg_issue"></span></div>
+      <div><span class="dot org"></span><span data-t="leg_org"></span></div>
+      <div><span class="dot person"></span><span data-t="leg_person"></span></div>
+      <div style="margin-top:8px;font-size:12px;color:var(--muted)" data-t="leg_w"></div>
+      <div id="wlegend"></div>
+    </div>
+
+    <div class="sec">
+      <h3 data-t="dataTitle"></h3>
+      <div class="row" style="margin-top:0">
+        <button class="btn sm" id="expJson" data-t="expJson"></button>
+        <button class="btn sm edit-only" id="impJson" data-t="impJson"></button>
+      </div>
+      <input type="file" id="impFile" accept=".json,application/json" style="display:none">
+    </div>
+  </aside>
+
+  <section class="stage" id="stage">
+    <svg id="net" viewBox="-600 -600 1200 1200" preserveAspectRatio="xMidYMid meet" role="img"></svg>
+    <div class="viewsw" id="viewSw"><button data-view="ring" class="on" data-t="viewRing"></button><select id="clusterSel" class="vsel" data-view="cluster" title=""></select><button data-view="map" data-t="viewMap"></button><button data-view="world" data-t="viewWorld"></button></div>
+    <div class="lblsw" id="lblSw"><select id="lblMode"><option value="org" data-t="lblOrg"></option><option value="person" data-t="lblPerson"></option><option value="all" data-t="lblAll"></option><option value="none" data-t="lblNone"></option></select><select id="colorMode"><option value="otype" data-t="colOtype"></option><option value="group" data-t="colGroup"></option></select><button class="tbtn" id="invBtn" data-t="invBtn" style="display:none"></button><button class="tbtn" id="invPplBtn" data-t="invPplBtn" style="display:none"></button></div>
+    <div class="ovl ckey" id="keyCluster"></div>
+    <div class="ovl ckey" id="keyMap" style="display:none"></div>
+    <div class="ovl ckey" id="keyWorld" style="display:none"></div>
+    <div class="ovl key" id="keyRing"><span><i class="dot issue"></i><span data-t="type_issue"></span></span><span><i class="dot org"></i><span data-t="type_org"></span></span><span><i class="dot person"></i><span data-t="type_person"></span></span></div>
+    <div class="zoom"><button class="btn" id="zIn" data-tt="zIn">+</button><button class="btn" id="zOut" data-tt="zOut">−</button><button class="btn" id="zFit" data-tt="zFit">⟲</button></div>
+    <div class="banner" id="banner"></div>
+    <div class="banner fb" id="fbanner"></div>
+    <div class="empty" id="empty"><div id="emptyBox"></div></div>
+    <div id="tip"></div>
+    <div id="qrOv"><div class="box"><h3 id="qrT"></h3><div id="qrS" style="color:var(--muted);margin-bottom:8px"></div><div id="qrImg"></div><div><a id="qrA" target="_blank" rel="noopener"></a></div><button class="btn" id="qrX" style="margin-top:12px"></button></div></div>
+  </section>
+
+  <aside class="right">
+    <div class="tabs">
+      <button data-tab="roles" class="sel" data-t="tabRoles"></button>
+      <button data-tab="detail" data-t="tabDetail"></button>
+      <button data-tab="analysis" data-t="tabAnalysis"></button>
+    </div>
+    <div class="tab sel" id="tab-roles"></div>
+    <div class="tab" id="tab-detail"></div>
+    <div class="tab" id="tab-analysis"></div>
+  </aside>
+</main>
+
+<div class="modal" id="modal"><div id="modalBox"></div></div>
+<div id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- i18n ---------- */
+const I18N = {
+  subtitle:['แผนภาพเครือข่ายศูนย์เรียนรู้น่าน','Nan learning-centre network map'],
+  v1link:['↗ v2','↗ v2'],
+  seedUpdated:['อัปเดตข้อมูลตัวอย่างเป็นชุดล่าสุดแล้ว','Sample data updated to the latest version'],
+  projSel:['เลือกโปรเจค','Choose project'], projNew:['+ โปรเจค','+ Project'], projEdit:['แก้ไข','Edit'],
+  type_issue:['ประเด็น','Issue'], type_org:['หน่วยงาน','Organisation'], type_person:['บุคคล','Person'],
+  types_issue:['ประเด็น','issues'], types_org:['หน่วยงาน','organisations'], types_person:['บุคคล','people'],
+  addTitle:['เพิ่มรายการ','Add item'], addBtn:['+ เพิ่ม','+ Add'],
+  ph_issue:['ชื่อประเด็น เช่น ความมั่นคงทางอาหาร','Issue name, e.g. Food security'], ph_org:['ชื่อหน่วยงาน','Organisation name'], ph_person:['ชื่อบุคคล','Person name'],
+  tools:['เครื่องมือ','Tools'], toolSelect:['เลือก / ย้าย','Select / move'], toolConnect:['วาดเส้น','Draw link'],
+  hintSelect:['คลิกโหนดเพื่อดูรายละเอียด · ลากโหนดเพื่อเลื่อนตำแหน่งบนวง · เลื่อนลูกกลิ้ง/ถ่างนิ้วเพื่อซูม','Click a node for details · drag it along its ring · scroll or pinch to zoom'],
+  hintConnect:['คลิกโหนดต้นทาง แล้วคลิกโหนดปลายทางเพื่อสร้างเส้น (กด Esc เพื่อยกเลิก)','Click a source node, then a target node to draw a link (Esc to cancel)'],
+  searchTitle:['ค้นหา / กรอง','Search / filter'], searchPh:['ค้นหาชื่อ…','Search names…'], minW:['แสดงเส้นที่ความสำคัญ ≥','Show links with importance ≥'],
+  sizeBy:['ขนาดโหนดตาม','Node size by'], size_str:['ผลรวมความสำคัญของเส้น (strength)','Sum of link importance (strength)'], size_btw:['ความเป็นตัวเชื่อม (betweenness)','Brokerage (betweenness)'], size_none:['เท่ากันทั้งหมด','Equal size'],
+  autoLayout:['จัดเรียงอัตโนมัติ','Auto-arrange'],
+  focusTitle:['กรองตามประเด็น','Filter by issue'], focusHint:['เลือกประเด็น (ได้หลายข้อ) เพื่อแสดงเฉพาะหน่วยงานและบุคคลที่เกี่ยวข้อง · ดับเบิลคลิกวงประเด็นในแผนภาพก็ได้','Pick one or more issues to show only the organisations and people linked to them · or double-click an issue in the diagram'],
+  showAll:['แสดงทั้งหมด','Show all'], noIssues:['ยังไม่มีประเด็น','No issues yet'],
+  dlTitle:['ดาวน์โหลด / รายงาน (โปรเจคนี้)','Download / reports (this project)'],
+  dlXlsx:['Excel ข้อมูล + ผลวิเคราะห์ (.xlsx)','Excel data + analysis (.xlsx)'], dlXlsxSub:['โหนด · เส้น · ความสำคัญ · เมทริกซ์ · ศูนย์กลาง · ความครอบคลุม','Nodes · links · importance · matrices · centrality · coverage'],
+  dlReport:['รายงานสรุป (.html → พิมพ์เป็น PDF)','Summary report (.html → print to PDF)'], dlReportSub:['แผนภาพ + ตารางผลวิเคราะห์เครือข่าย','Diagram + network-analysis tables'],
+  dlImg:['ภาพแผนภาพ','Diagram image'], dlVec:['ภาพเวกเตอร์','Vector image'],
+  dlHint:['ไฟล์ใช้ภาษาที่เลือกอยู่ · ถ้ากรองตามประเด็นอยู่ ภาพจะเป็นมุมมองที่กรอง','Files use the current language · images follow the active issue filter'],
+  legend:['คำอธิบาย','Legend'], leg_issue:['วงใน · ประเด็น','Inner ring · issues'], leg_org:['วงกลาง · หน่วยงาน (มีบทบาท)','Middle ring · organisations (with roles)'], leg_person:['วงนอก · บุคคล','Outer ring · people'], leg_w:['ความหนาเส้น = ระดับความสำคัญ','Line thickness = importance'],
+  w1:['น้อย','Low'], w2:['ค่อนข้างน้อย','Fairly low'], w3:['ปานกลาง','Medium'], w4:['สำคัญ','High'], w5:['สำคัญมาก','Very high'],
+  dataTitle:['ข้อมูล (สำรอง/ย้ายระบบ)','Data (backup / transfer)'], expJson:['ส่งออก JSON','Export JSON'], impJson:['นำเข้า JSON','Import JSON'],
+  zIn:['ซูมเข้า','Zoom in'], zOut:['ซูมออก','Zoom out'], zFit:['พอดีจอ','Fit'],
+  tabRoles:['บทบาทหน่วยงาน','Org roles'], tabDetail:['รายละเอียด','Details'], tabAnalysis:['วิเคราะห์เครือข่าย','Network analysis'],
+  st_loading:['กำลังเชื่อมต่อ…','Connecting…'], st_claude:['ซิงก์เรียลไทม์ (Claude)','Live sync (Claude)'], st_firebase:['ซิงก์เรียลไทม์ (Firebase)','Live sync (Firebase)'], st_local:['โหมดในเครื่อง (เบราว์เซอร์นี้)','Local mode (this browser)'],
+  st_ro:[' · ดูอย่างเดียว',' · view only'], st_localTip:['ข้อมูลเก็บในเบราว์เซอร์นี้เท่านั้น — ตั้งค่า Firebase ใน config.js เพื่อให้ทุกคนแก้ไขร่วมกันแบบเรียลไทม์','Data is kept in this browser only — set up Firebase in config.js for shared live editing'],
+  st_noconn:['ยังเชื่อมต่อข้อมูลไม่ได้ — ข้อมูลอาจไม่เป็นปัจจุบัน','Cannot reach the data yet — it may be out of date'], st_loadfail:['โหลดข้อมูลไม่สำเร็จ','Failed to load data'], st_signin:['ต้องลงชื่อเข้าใช้เพื่อดูข้อมูล','Sign in to view the data'],
+  signinNeed:['ลงชื่อเข้าใช้ claude.ai เพื่อดูเครือข่ายนี้','Sign in to claude.ai to view this network'], cantLoad:['ยังโหลดข้อมูลไม่ได้','Cannot load data yet'],
+  signIn:['ลงชื่อเข้าใช้เพื่อแก้ไข','Sign in to edit'], signOut:['ออกจากระบบ','Sign out'], notEditor:['บัญชี {0} ยังไม่มีสิทธิ์แก้ไข (ดูได้อย่างเดียว)','{0} has no edit rights (view only)'], signinFail:['ลงชื่อเข้าใช้ไม่สำเร็จ','Sign-in failed'],
+  fbFail:['เชื่อมต่อ Firebase ไม่ได้ ใช้โหมดในเครื่องแทน','Could not connect to Firebase — using local mode'],
+  ro:['โหมดดูอย่างเดียว — ไม่มีสิทธิ์แก้ไข','View-only — you cannot edit'], roAcct:['บัญชีนี้ดูได้อย่างเดียว ไม่สามารถแก้ไขข้อมูล','This account is view-only'],
+  noPerm:['ไม่มีสิทธิ์แก้ไข — ลงชื่อเข้าใช้ด้วยบัญชีที่ได้รับสิทธิ์','No permission — sign in with an editor account'], quota:['พื้นที่ข้อมูลเต็ม — ลบรายการที่ไม่ใช้ก่อน','Storage is full — delete unused items first'], saveFail:['บันทึกไม่สำเร็จ ลองอีกครั้ง','Save failed, please retry'],
+  noProj:['— ยังไม่มีโปรเจค —','— no projects yet —'], noName:['(ไม่มีชื่อ)','(untitled)'],
+  linkExists:['มีเส้นเชื่อมนี้อยู่แล้ว','That link already exists'], linked:['เชื่อมแล้ว — ปรับความสำคัญได้ที่แผงขวา','Linked — adjust importance in the right panel'],
+  makeProj:['สร้างโปรเจคก่อน','Create a project first'], dupName:['มีชื่อนี้อยู่แล้ว','That name already exists'], deleted:['ลบแล้ว','Deleted'], saved:['บันทึกแล้ว','Saved'],
+  bannerConnect:['โหมดวาดเส้น: คลิกโหนดต้นทาง','Draw mode: click a source node'], bannerFrom:['จาก <b>{0}</b> → คลิกโหนดปลายทาง','From <b>{0}</b> → click a target node'], done:['เสร็จ','Done'],
+  emptyNoProj:['ยังไม่มีโปรเจค','No projects yet'], emptyNoProjEdit:['สร้างโปรเจคแรก หรือนำเข้าข้อมูลตัวอย่างศูนย์เรียนรู้น่าน','Create the first project or import the Nan example'], emptyNoData:['ยังไม่มีข้อมูลให้แสดง','Nothing to show yet'],
+  newProj:['+ สร้างโปรเจค','+ New project'], importSeed:['นำเข้าตัวอย่าง','Import example'],
+  emptyProj:['โปรเจคนี้ยังว่าง','This project is empty'], emptyProjEdit:['เริ่มจากเพิ่ม <b>ประเด็น</b> (วงใน) ที่แผงซ้าย แล้วเพิ่มหน่วยงานและบุคคล จากนั้นใช้ "วาดเส้น" เชื่อมโยง','Start by adding <b>issues</b> (inner ring) on the left, then organisations and people, and link them with "Draw link"'],
+  rolesNone:['ยังไม่มีหน่วยงาน','No organisations yet'], rolesNoneEdit:[' — เพิ่มที่แผงซ้าย (เลือก "หน่วยงาน")',' — add one on the left (choose "Organisation")'],
+  rolesFiltered:['กำลังกรองตามประเด็น — แสดง {0} หน่วยงาน','Filtered by issue — showing {0} organisations'],
+  rolesIntro:['บทบาทของแต่ละหน่วยงาน (เรียงตามความสำคัญรวมของเส้น)','Role of each organisation (sorted by total link importance)'], rolesClick:[' · คลิกการ์ดเพื่อแก้ไข',' · click a card to edit'],
+  noRole:['ยังไม่ได้ระบุบทบาท','No role yet'], noRoleClick:[' — คลิกเพื่อพิมพ์',' — click to type'], nLinks:['{0} เส้น','{0} links'],
+  detailPick:['คลิกโหนดหรือเส้นในแผนภาพเพื่อดูและแก้ไขรายละเอียด','Click a node or link in the diagram to view and edit it'],
+  linkGone:['เส้นนี้ถูกลบแล้ว','This link was deleted'], nodeGone:['รายการนี้ถูกลบแล้ว','This item was deleted'],
+  linkTitle:['เส้นเชื่อมโยง','Link'], importance:['ระดับความสำคัญ (ความหนาเส้น)','Importance (line thickness)'],
+  relation:['บทบาท / ลักษณะความสัมพันธ์','Role / nature of relationship'], relationPh:['เช่น สนับสนุนงบประมาณ, ให้ความรู้, รับซื้อผลผลิต','e.g. funding, training, buys produce'],
+  save:['บันทึก','Save'], del:['ลบ','Delete'], delLink:['ลบเส้น','Delete link'], confirmDel:['ยืนยันลบ?','Confirm?'],
+  nodeMeta:['{0} · {1} เส้น · ความสำคัญรวม {2}','{0} · {1} links · total importance {2}'],
+  roleTh:['บทบาทของหน่วยงาน (ไทย)','Role (Thai)'], roleEn:['บทบาทของหน่วยงาน (อังกฤษ)','Role (English)'], rolePh:['พิมพ์บทบาท เช่น สนับสนุนเมล็ดพันธุ์ จัดอบรม รับซื้อผลผลิต','Type the role, e.g. supplies seed, runs training, buys produce'],
+  nameTh:['ชื่อ (ไทย)','Name (Thai)'], nameEn:['ชื่อ (อังกฤษ)','Name (English)'], ringType:['วง / ประเภท','Ring / type'], note:['หมายเหตุ / ข้อมูลติดต่อ','Notes / contact'],
+  needName:['กรุณาใส่ชื่อ','Please enter a name'], connections:['การเชื่อมโยง ({0})','Connections ({0})'], noConn:['ยังไม่มีเส้นเชื่อม','No links yet'],
+  linkBtn:['+ เชื่อม','+ Link'], linkHint:['เลือกรายการแล้วกำหนดความสำคัญ 1–5','Pick an item and set importance 1–5'], delLinkT:['ลบเส้น','Delete link'],
+  focusThis:['แสดงเฉพาะประเด็นนี้','Show only this issue'],
+  fbanner:['แสดงเฉพาะ: <b>{0}</b> · {1} หน่วยงาน · {2} คน','Showing only: <b>{0}</b> · {1} organisations · {2} people'],
+  noData:['ยังไม่มีข้อมูลให้วิเคราะห์','No data to analyse yet'],
+  k_links:['เส้นเชื่อม','links'], k_avg:['เส้นเฉลี่ย/โหนด','avg links / node'], k_dens:['ความหนาแน่น','density'], k_comp:['กลุ่มที่แยกกัน','components'], k_avgw:['ความสำคัญเฉลี่ย','avg importance'], k_iso:['ยังไม่เชื่อม','unlinked'],
+  a_str:['ศูนย์กลางเครือข่าย (ผลรวมความสำคัญของเส้น)','Network hubs (sum of link importance)'],
+  a_btw:['ตัวเชื่อม / สะพาน (betweenness)','Brokers / bridges (betweenness)'], a_btwHint:['โหนดที่อยู่บนเส้นทางสั้นที่สุดระหว่างคนอื่นบ่อย — ถ้าหายไปเครือข่ายจะขาดการเชื่อม','Nodes that often lie on shortest paths between others — losing them fragments the network'],
+  a_clo:['เข้าถึงคนอื่นได้ง่าย (closeness)','Reach (closeness)'], a_cloHint:['ค่าสูง = อยู่ใกล้ทุกคนในเครือข่าย กระจายข้อมูลได้เร็ว','High = close to everyone, spreads information quickly'],
+  a_cov:['ความครอบคลุมของแต่ละประเด็น','Coverage of each issue'], c_issue:['ประเด็น','Issue'], c_orgs:['หน่วยงาน','Orgs'], c_ppl:['บุคคล*','People*'], c_str:['ความสำคัญรวม','Total importance'],
+  a_covHint:['* บุคคลที่เชื่อมตรง หรือผ่านหน่วยงาน · สีแดง = ประเด็นที่ควรเสริม','* linked directly or through an organisation · red = issue that needs strengthening'], weakIssue:['ประเด็นที่ควรเสริมการเชื่อมโยง','Issue that needs more links'],
+  a_bridgeOrg:['หน่วยงานที่เชื่อมหลายประเด็น','Organisations spanning several issues'], a_bridgeP:['บุคคลที่เชื่อมหลายหน่วยงาน','People linked to several organisations'], nIssues:['{0} ประเด็น','{0} issues'], nOrgs:['{0} หน่วยงาน','{0} orgs'],
+  a_iso:['ยังไม่มีการเชื่อมโยง ({0})','Not linked yet ({0})'], a_wdist:['การกระจายระดับความสำคัญของเส้น','Distribution of link importance'],
+  projNewT:['สร้างโปรเจคใหม่','New project'], projEditT:['แก้ไขโปรเจค','Edit project'], projName:['ชื่อโปรเจค (ไทย)','Project name (Thai)'], projNameEn:['ชื่อโปรเจค (อังกฤษ)','Project name (English)'], projDesc:['คำอธิบาย','Description'],
+  create:['สร้าง','Create'], cancel:['ยกเลิก','Cancel'], delProj:['ลบโปรเจค','Delete project'], projDeleted:['ลบโปรเจคแล้ว','Project deleted'], close:['ปิด','Close'],
+  jsonTitle:['ส่งออกข้อมูล (JSON)','Export data (JSON)'], jsonHint:['ใช้สำรองข้อมูล หรือย้ายไประบบอื่น (เช่น จาก Claude ไป GitHub Pages) ด้วยปุ่ม "นำเข้า JSON"','Use it as a backup or to move data between systems (e.g. Claude → GitHub Pages) with "Import JSON"'],
+  copy:['คัดลอก','Copy'], copied:['คัดลอกแล้ว','Copied'], pressCopy:['กด Ctrl+C เพื่อคัดลอก','Press Ctrl+C to copy'], dlFile:['ดาวน์โหลดไฟล์','Download file'],
+  badFile:['รูปแบบไฟล์ไม่ถูกต้อง','Unsupported file format'], imported:['นำเข้าแล้ว {0} โปรเจค','Imported {0} project(s)'], seedFail:['โหลดข้อมูลตัวอย่างไม่ได้','Could not load the example data'], readFail:['อ่านไฟล์ไม่ได้','Could not read the file'], importedProj:['โปรเจคนำเข้า','Imported project'],
+  autoDone:['จัดเรียงใหม่แล้ว','Re-arranged'], autoAlready:['จัดเรียงอัตโนมัติอยู่แล้ว','Already auto-arranged'],
+  dlPrep:['กำลังเตรียมไฟล์…','Preparing file…'], dlSaved:['ดาวน์โหลดแล้ว','Downloaded'], dlFail:['ดาวน์โหลดไม่สำเร็จ','Download failed'], dlUnavail:['ดาวน์โหลดไม่ได้ในมุมมองนี้','Downloads are not available in this view'], xlsxFail:['โหลดตัวสร้าง Excel ไม่ได้','Could not load the Excel library'], noProjData:['ยังไม่มีข้อมูลในโปรเจคนี้','This project has no data yet'],
+  tipRole:['บทบาท','Role'], tipImp:['ความสำคัญ {0} ({1})','Importance {0} ({1})'],
+  // Excel / report
+  x_summary:['สรุป','Summary'], x_nodes:['โหนด','Nodes'], x_links:['เส้นเชื่อม','Links'], x_roles:['บทบาทหน่วยงาน','Org roles'], x_mIO:['เมทริกซ์ ประเด็น×หน่วยงาน','Matrix Issue×Org'], x_mOP:['เมทริกซ์ หน่วยงาน×บุคคล','Matrix Org×Person'], x_cov:['ความครอบคลุมประเด็น','Issue coverage'], x_bridge:['ตัวเชื่อม','Bridges'], x_cent:['อันดับศูนย์กลาง','Centrality ranking'],
+  x_item:['รายการ','Item'], x_value:['ค่า','Value'], x_project:['โปรเจค','Project'], x_desc:['คำอธิบาย','Description'], x_date:['วันที่ส่งออก','Exported'], x_filter:['ตัวกรองที่ใช้ในภาพ','Diagram filter'], x_none:['ไม่มี (ทั้งหมด)','None (all)'],
+  x_nIssue:['จำนวนประเด็น','Issues'], x_nOrg:['จำนวนหน่วยงาน','Organisations'], x_nPerson:['จำนวนบุคคล','People'], x_nLink:['จำนวนเส้นเชื่อม','Links'], x_dens:['ความหนาแน่นของเครือข่าย','Network density'], x_avgDeg:['จำนวนเส้นเฉลี่ยต่อโหนด','Average degree'], x_avgW:['ความสำคัญเฉลี่ยของเส้น','Average link importance'], x_comp:['จำนวนกลุ่มที่แยกจากกัน (components)','Connected components'], x_iso:['โหนดที่ยังไม่เชื่อม','Unlinked nodes'], x_wcount:['จำนวนเส้นระดับ {0} ({1})','Links at level {0} ({1})'],
+  x_id:['รหัส','ID'], x_type:['ประเภท','Type'], x_ring:['วง','Ring'], x_nameTh:['ชื่อ (ไทย)','Name (TH)'], x_nameEn:['ชื่อ (อังกฤษ)','Name (EN)'], x_roleTh:['บทบาท (ไทย)','Role (TH)'], x_roleEn:['บทบาท (อังกฤษ)','Role (EN)'], x_note:['หมายเหตุ','Notes'],
+  x_deg:['จำนวนเส้น (degree)','Degree'], x_str:['ผลรวมความสำคัญ (strength)','Strength'], x_wavg:['ความสำคัญเฉลี่ย','Mean importance'], x_btw:['Betweenness','Betweenness'], x_clo:['Closeness','Closeness'], x_rank:['อันดับ (strength)','Rank (strength)'],
+  x_from:['จาก','From'], x_fromType:['ประเภท (จาก)','From type'], x_to:['ถึง','To'], x_toType:['ประเภท (ถึง)','To type'], x_w:['ระดับความสำคัญ','Importance'], x_wl:['ระดับ (คำอธิบาย)','Level'], x_rel:['ความสัมพันธ์','Relationship'],
+  x_org:['หน่วยงาน','Organisation'], x_role:['บทบาท','Role'], x_issues:['ประเด็นที่เกี่ยวข้อง (ความสำคัญ)','Linked issues (importance)'], x_people:['บุคคลที่เกี่ยวข้อง (ความสำคัญ)','Linked people (importance)'], x_nI:['จำนวนประเด็น','# issues'], x_nP:['จำนวนบุคคล','# people'],
+  x_total:['รวม','Total'], x_pDirect:['บุคคล (ตรง+ผ่านหน่วยงาน)','People (direct + via orgs)'], x_orgList:['หน่วยงาน (ความสำคัญ)','Organisations (importance)'], x_flag:['ข้อสังเกต','Note'], x_weak:['ควรเสริม','Needs strengthening'],
+  x_kind:['ประเภทตัวเชื่อม','Bridge type'], x_bOrg:['หน่วยงานเชื่อมหลายประเด็น','Org spanning issues'], x_bP:['บุคคลเชื่อมหลายหน่วยงาน','Person spanning orgs'], x_count:['จำนวน','Count'], x_list:['รายการ','Linked to'],
+  x_metric:['ตัวชี้วัด','Metric'], x_matrixNote:['ค่าในตาราง = ระดับความสำคัญของเส้น (1–5)','Cell value = link importance (1–5)'],
+  r_title:['รายงานเครือข่าย','Network report'], r_overview:['ภาพรวม','Overview'], r_diagram:['แผนภาพเครือข่าย','Network diagram'], r_top:['10 อันดับแรก','Top 10'], r_allLinks:['รายการเส้นเชื่อมทั้งหมด','All links'], r_print:['พิมพ์ / บันทึกเป็น PDF','Print / save as PDF'],
+  r_gen:['สร้างจาก Nan Network เมื่อ {0}','Generated by Nan Network on {0}'],
+  r_glossary:['คำอธิบายตัวชี้วัด','Metric definitions'],
+  g_str:['Strength = ผลรวมระดับความสำคัญของเส้นทั้งหมดที่โหนดนั้นมี','Strength = sum of the importance of all a node\'s links'],
+  g_btw:['Betweenness = สัดส่วนของเส้นทางสั้นที่สุดระหว่างคู่โหนดอื่นที่ผ่านโหนดนี้ (0–1)','Betweenness = share of shortest paths between other node pairs that pass through this node (0–1)'],
+  g_clo:['Closeness = ค่าเฉลี่ยของ 1/ระยะทางไปยังทุกโหนด (0–1) ยิ่งสูงยิ่งเข้าถึงคนอื่นได้เร็ว','Closeness = mean of 1/distance to every other node (0–1); higher reaches others faster'],
+  viewRing:['วง 3 ชั้น','3 rings'], viewCluster:['6 กลุ่มตามด้าน','6 sector clusters'], viewMap:['แผนที่น่าน','Nan map'], viewWorld:['แผนที่โลก','World map'],
+  wd_nan:['หน่วยงานในน่าน','Organisations in Nan'], wd_th:['หน่วยงานไทยนอกน่าน','Thai organisations outside Nan'], wd_n:['{0} หน่วยงาน','{0} organisations'], wd_links:['{0} เส้นเชื่อม','{0} links'], wd_click:['คลิกเพื่อเปิดแผนที่น่าน','Click to open the Nan map'], wd_note:['ประเทศมาจากช่อง "ประเทศ" หรือชื่อหน่วยงาน (เช่น Wyss → สวิตเซอร์แลนด์, UNDP → สหประชาชาติ) · หน่วยงานไทยรวมเป็นวงใหญ่ 2 วง · แก้ช่อง "ประเทศ" (รหัส 2 ตัว) เพื่อย้าย','Country from the Country field or the name (e.g. Wyss → Switzerland, UNDP → UN) · Thai organisations are grouped into 2 bubbles · edit Country (2-letter code) to move'], wd_src:['แผนที่: Natural Earth','Map: Natural Earth'], wd_foreign:['หน่วยงานต่างประเทศ/ระหว่างประเทศ','Foreign / international organisations'], wd_none:['ยังไม่มีหน่วยงานต่างประเทศในโปรเจคนี้','No foreign organisations in this project yet'],
+  mp_loading:['กำลังโหลดแผนที่…','Loading map…'], mp_fail:['โหลดแผนที่ไม่สำเร็จ','Could not load the map'], mp_out:['นอกจังหวัด / ระดับประเทศ','Outside Nan / national'], mp_title:['แผนที่เครือข่าย','Network map'],
+  mp_prec:['ตำแหน่ง','Location'], mp_p_tam:['ศูนย์กลาง ต.{0} อ.{1} (โดยประมาณ)','Centre of {0} sub-district, {1} (approx.)'], mp_p_amp:['ที่ตั้งอำเภอ{0} (โดยประมาณ)','{0} district seat (approx.)'], mp_p_prov:['ตัวเมืองน่าน (หน่วยงานระดับจังหวัด/ไม่ทราบที่ตั้ง)','Nan town (province-level / location unknown)'], mp_p_out:['นอกจังหวัด หรือไม่ทราบที่ตั้ง','Outside Nan or location unknown'], mp_p_near:['ใกล้หน่วยงานที่สังกัด','Near affiliated organisation'],
+  mp_note:['ตำแหน่ง = ศูนย์กลางตำบล/ที่ตั้งอำเภอโดยประมาณ จากช่อง "พื้นที่" หรือชื่อหน่วยงาน · แก้ช่อง "พื้นที่" (เช่น ต.ดู่ใต้ อ.เมืองน่าน) เพื่อย้ายตำแหน่ง','Location = approx. sub-district centre / district seat from the Area field or the name · edit Area (e.g. ต.ดู่ใต้ อ.เมืองน่าน) to move'], mp_src:['ขอบเขตปกครอง: OpenGISData-Thailand','Boundaries: OpenGISData-Thailand'], mp_laos:['สปป.ลาว','Lao PDR'],
+  lblOrg:['แสดงชื่อหน่วยงาน','Org names'], colOtype:['สี: ประเภทหน่วยงาน','Colour: organisation type'], colGroup:['สี: ภาคส่วน (ผู้เข้าร่วม 2569)','Colour: participant group (2569)'], invBtn:['หน่วยงานที่เชิญมาร่วมประชุม ปี 2569','Organisations invited in 2569'], invPplBtn:['👤 รายชื่อผู้ได้รับเชิญ','👤 Invitee names'], grpPending:['รอยืนยัน','Pending'], clGroup:['กลุ่มตามภาคส่วน (ผู้เข้าร่วม 2569)','Groups by participant sector (2569)'], ck_titleG:['สี = ภาคส่วน (ผู้เข้าร่วม 2569)','Colour = participant group (2569)'], if_group:['ภาคส่วน','Group'], if_groupInf:['{0} (จัดจากประเภทหน่วยงาน โดยประมาณ)','{0} (inferred from organisation type)'], if_inv:['ได้รับเชิญ 2569','Invited 2569'], if_invN:['{0} คน','{0} people'], if_country:['ประเทศ','Country'], groupLbl:['ภาคส่วน (ผู้เข้าร่วม 2569)','Participant group (2569)'], countryLbl:['ประเทศ (รหัส 2 ตัว เช่น TH, FR, JP)','Country (2-letter code, e.g. TH, FR, JP)'], lblPerson:['แสดงชื่อบุคคล','People names'], clOnly:['เฉพาะ{0}','Only: {0}'], lblAll:['แสดงชื่อทั้งหมด','All names'], lblNone:['ซ่อนชื่อ','Hide names'],
+  sec_env:['ทรัพยากรธรรมชาติ','Natural resources'], sec_agri:['การเกษตร','Agriculture'], sec_econ:['ส่งเสริมเศรษฐกิจ','Economy'], sec_tourism:['การท่องเที่ยว','Tourism'], sec_culture:['วัฒนธรรม','Culture'], sec_health:['สุขภาพ','Health'],
+  ot_gov:['ราชการ','Government'], ot_local:['อปท.','Local government'], ot_puborg:['องค์การมหาชน','Public organisation'], ot_academic:['สถาบันวิชาการ/วิจัย','Academic / research'], ot_ngo:['มูลนิธิ/ประชาสังคม','Foundation / civil society'], ot_community:['เครือข่าย/กลุ่มชุมชน','Community network / group'], ot_business:['วิสาหกิจ/เอกชน','Enterprise / private'], ot_religious:['วัด/ศาสนา','Religious'], ot_intl:['องค์กรระหว่างประเทศ','International'], ot_:['ไม่ระบุประเภท','Unspecified'],
+  st_confirmed_doc:['ยืนยันจากเอกสาร','Confirmed by document'], st_confirmed_org:['ยืนยันโดยหน่วยงาน','Confirmed by organisation'], st_pending:['รอยืนยัน','Pending'], st_outdated:['ข้อมูลอาจเก่า','May be outdated'], st_wish:['อยากร่วมงานในอนาคต','Wants to work with (future)'], st_dataneed:['ต้องการข้อมูลจาก','Needs data from'], st_:['ไม่ระบุ','Not set'],
+  if_src:['แหล่งข้อมูล','Sources'], if_conn:['เชื่อมกับ ({0})','Linked with ({0})'], if_area:['พื้นที่','Area'], if_loc:['ตำแหน่งบนแผนที่','Map location'], if_level:['ระดับ','Level'], if_status:['สถานะ','Status'], if_note:['หมายเหตุ','Notes'], if_edit:['แก้ไขข้อมูล','Edit'], if_none:['ไม่พบชื่อที่ตรงกัน','No matching names'], if_more:['และอีก {0} รายการ','and {0} more'],
+  sectorsLbl:['ด้าน (เลือกได้หลายด้าน)','Sectors (multi-select)'], otypeLbl:['ประเภทหน่วยงาน','Organisation type'], levelLbl:['ระดับการทำงาน','Level'], areaLbl:['พื้นที่','Area'], statusLbl:['สถานะการยืนยัน','Verification status'], evidLbl:['หลักฐาน (รหัส/ลิงก์)','Evidence (ID / link)'],
+  noSector:['ไม่ระบุด้าน','No sector'], ck_title:['สี = ประเภทหน่วยงาน · วงประ = ด้าน','Colour = organisation type · dotted outline = sector'],
+  ck_solid:['ยืนยันแล้ว','confirmed'], ck_dash:['รอยืนยัน','pending'], ck_wish:['อยากร่วมงาน','wants to work with'], ck_data:['ต้องการข้อมูลจาก','needs data from'],
+  fd_chip:['แบบสอบถาม','Survey'], fd_n:['{0} คำตอบ','{0} responses'], fd_new:['มีคำตอบใหม่ {0} รายการ','{0} new response(s)'], fd_err:['ดึงข้อมูลแบบสอบถามไม่สำเร็จ (ลองใหม่อัตโนมัติ)','Could not load survey feed (retrying)'],
+  fd_title:['ตอบแบบสอบถามเครือข่าย','Answer the network survey'], fd_open:['เปิดแบบสอบถาม','Open the survey'], fd_scan:['สแกน QR เพื่อตอบแบบสอบถาม','Scan to answer the survey'], fd_close:['ปิด','Close'],
+  fd_proj:['น่านฟอรั่ม – เครือข่ายน่าน (สืบค้น + แบบสอบถามสด)','Nan Forum – Nan network (research + live survey)'], fd_desc:['สร้างอัตโนมัติจากแบบสอบถาม · {0} คำตอบ · ข้อมูลที่ผู้ตอบรายงานเอง · แก้ไขในหน้านี้จะถูกเขียนทับเมื่อมีคำตอบใหม่','Built automatically from the survey · {0} responses · self-reported · edits here are overwritten by new responses'],
+  fd_resp:['ผู้ตอบแบบสอบถาม','Survey respondent'], fd_basedesc:[' · รวมข้อมูล "{0}" (เส้นประ = รอยืนยัน)',' · includes the researched network from "{0}" (dashed = pending)'], fd_mentioned:['ถูกระบุโดย: {0}','Named by: {0}'], fd_respondent:['ตอบแบบสอบถาม {0} ครั้ง','Answered the survey {0} time(s)'],
+  fd_work:['ร่วมงาน','Works with'], fd_wishl:['อยากร่วมงาน','Wants to work with'], fd_datal:['ต้องการข้อมูล','Needs data'], fd_sec:['ด้าน{0}','Sector: {0}'], ck_person:['บุคคล','person'], ck_dots:['วงกลมสี = หน่วยงาน · จุดเล็กใต้วงกลม = ทำงานด้านอื่นด้วย · (+n) = หน่วยงานที่มีด้านนี้เป็นด้านรอง','Coloured circle = organisation · small dots below = also works in other sectors · (+n) = members with this as a secondary sector'], ck_issues:['ประเด็นซ่อนในมุมมองนี้ · ลากจุดเพื่อจัดตำแหน่ง (ไม่บันทึก)','Issues hidden here · drag to rearrange (not saved)'],
+  a_clusters:['กลุ่มตามด้าน','Sector clusters'], c_sector:['ด้าน','Sector'], c_int:['เส้นภายใน','Internal'], c_cross:['เส้นข้ามด้าน','Cross'],
+  a_otypes:['ประเภทหน่วยงาน','Organisation types'], a_multi:['หน่วยงานที่ทำงานหลายด้าน (อยู่ระหว่างกลุ่ม)','Organisations across sectors (between clusters)'], nSectors:['{0} ด้าน','{0} sectors'],
+  x_clusters:['กลุ่มตามด้าน','Sector clusters'], x_sectors:['ด้าน','Sectors'], x_otype:['ประเภทหน่วยงาน','Org type'], x_level:['ระดับ','Level'], x_area:['พื้นที่','Area'], x_status:['สถานะการยืนยัน','Status'], x_evid:['หลักฐาน','Evidence'], x_members:['หน่วยงาน/บุคคลในกลุ่ม','Members'],
+  g_dens:['Density = จำนวนเส้นที่มี ÷ จำนวนเส้นที่เป็นไปได้ทั้งหมด','Density = existing links ÷ all possible links']
+};
+let LANG = 'th';
+try { const l = localStorage.getItem('nannetwork-lang'); if (l === 'en' || l === 'th') LANG = l; } catch(e){}
+function T(k){ const e = I18N[k]; let s = e ? e[LANG === 'en' ? 1 : 0] : k; for (let i = 1; i < arguments.length; i++) s = s.split('{' + (i-1) + '}').join(arguments[i]); return s; }
+const dn = n => n ? ((LANG === 'en' && n.name_en) ? n.name_en : (n.name || '')) : '';
+const dr = n => n ? ((LANG === 'en' && n.role_en) ? n.role_en : (n.role || (LANG === 'en' ? '' : n.role_en || ''))) : '';
+const pn = p => p ? ((LANG === 'en' && p.name_en) ? p.name_en : (p.name || '')) : '';
+const tl = t => T('type_' + t);
+const wl = w => T('w' + w);
+
+/* ---------- constants ---------- */
+const TYPES = {
+  issue:{fill:'#FED7AA', stroke:'#E07B2A', base:30},
+  org:{fill:'#FDE68A', stroke:'#C99A06', base:14},
+  person:{fill:'#BBF7D0', stroke:'#1F9D55', base:9}
+};
+const ORDER = ['issue','org','person'];
+let RING_R = [150, 300, 440];
+let GEO = {R:RING_R, baseO:14, baseP:9, fO:15, fP:14.5, radialO:false, ext:600};
+let curVB = 600;
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const WW = {1:1.2, 2:2.6, 3:4.2, 4:6.2, 5:8.6};
+const SECTORS = [{k:'env',c:'#15803D'},{k:'agri',c:'#B45309'},{k:'econ',c:'#EA580C'},{k:'tourism',c:'#0891B2'},{k:'culture',c:'#9333EA'},{k:'health',c:'#E11D48'}];
+const SECK = SECTORS.map(x => x.k);
+const OTYPES = [{k:'gov',c:'#2563EB'},{k:'local',c:'#0EA5E9'},{k:'puborg',c:'#7C3AED'},{k:'academic',c:'#DB2777'},{k:'ngo',c:'#F59E0B'},{k:'community',c:'#16A34A'},{k:'business',c:'#DC2626'},{k:'religious',c:'#92400E'},{k:'intl',c:'#475569'}];
+const OTC = k => (OTYPES.find(o => o.k === k) || {c:'#9CA3AF'}).c;
+const STATUSES = ['confirmed_doc','confirmed_org','pending','outdated','wish','dataneed'];
+const DASH = d => ({pending:'5 4', wish:'2 5', dataneed:'9 3 2 3'})[d.status] || null;
+const LCOL = d => d.status === 'wish' ? '#2f8f5b' : d.status === 'dataneed' ? '#2b6cb0' : '#7c6f5d';
+const secName = k => T('sec_' + k), otName = k => T('ot_' + (k || '')), stName = k => T('st_' + (k || ''));
+
+/* ---------- state ---------- */
+const S = {mode:'local', canWrite:true, projects:[], pid:null, nodes:[], links:[], sel:null,
+  tool:'select', connectFrom:null, hover:null, minW:1, sizeBy:'degree', search:'', tmpA:{},
+  addType:'issue', loaded:false, focus:new Set(), vis:null, view:'ring', lblMode:'org', secFilter:'', rawNodes:[], rawLinks:[], invOnly:false, showInvitees:false, colorMode:'otype', vb:null, user:null, panelDirty:false};
+let STORE = null, M = {adj:{},deg:{},str:{},bc:{},cl:{},comp:0}, POS = {};
+let unsubN = null, unsubL = null;
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const newId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const nodeById = id => S.nodes.find(n => n.id === id);
+const linkById = id => S.links.find(l => l.id === id);
+const W = l => Math.max(1, Math.min(5, +l.w || 3));
+const cmpName = (a,b) => dn(a).localeCompare(dn(b), LANG);
+
+function toast(msg, ms){ const t=$('#toast'); t.textContent=msg; t.style.display='block'; clearTimeout(toast._t); toast._t=setTimeout(()=>t.style.display='none', ms||2600); }
+
+/* ---------- storage adapters ---------- */
+// Claude artifact db and Firebase Firestore (compat) share this API shape.
+function docStore(db){
+  return {
+    subCol(path, cb, err){
+      return db.collection(path).onSnapshot(
+        snap => cb(snap.docs.map(d => Object.assign({}, d.data(), {id:d.id}))),
+        e => err && err(e));
+    },
+    set(path, data){ return db.doc(path).set(JSON.parse(JSON.stringify(data))); },
+    del(path){ return db.doc(path).delete(); }
+  };
+}
+function localStore(){
+  const KEY = 'nannetwork-v3';
+  let docs = {};
+  try { docs = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e){ docs = {}; }
+  const subs = new Set();
+  const parent = p => p.split('/').slice(0,-1).join('/');
+  const list = col => Object.keys(docs).filter(k => parent(k) === col).map(k => Object.assign({}, docs[k], {id:k.split('/').pop()}));
+  const emit = col => subs.forEach(s => { if (s.path === col) s.cb(list(col)); });
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(docs)); } catch(e){} };
+  window.addEventListener('storage', e => {
+    if (e.key !== KEY) return;
+    try { docs = JSON.parse(e.newValue || '{}') || {}; } catch(_){ return; }
+    subs.forEach(s => s.cb(list(s.path)));
+  });
+  return {
+    isEmpty: () => Object.keys(docs).length === 0,
+    subCol(path, cb){ const s = {path, cb}; subs.add(s); setTimeout(() => cb(list(path)), 0); return () => subs.delete(s); },
+    async set(path, data){ docs[path] = JSON.parse(JSON.stringify(data)); save(); emit(parent(path)); },
+    async del(path){ delete docs[path]; save(); emit(parent(path)); },
+    async setMany(list){ const cols = new Set(); list.forEach(([path, data]) => { if (data == null) delete docs[path]; else docs[path] = JSON.parse(JSON.stringify(data)); cols.add(parent(path)); }); save(); cols.forEach(emit); }
+  };
+}
+
+let wq = Promise.resolve();
+function write(fn){
+  if (!S.canWrite){ toast(T('ro')); return Promise.resolve(); }
+  wq = wq.then(fn).catch(onWriteErr);
+  return wq;
+}
+function onWriteErr(e){
+  console.warn(e);
+  const code = e && (e.code || '');
+  if (S.mode === 'claude' && code === 'invalid_argument'){ S.canWrite = false; applyPerms(); toast(T('roAcct')); return; }
+  if (code === 'permission-denied'){ toast(T('noPerm')); return; }
+  if (code === 'quota_exceeded'){ toast(T('quota')); return; }
+  toast(T('saveFail'));
+}
+const pPath = pid => 'projects/' + pid;
+const nPath = (pid,id) => 'projects/' + pid + '/nodes/' + id;
+const lPath = (pid,id) => 'projects/' + pid + '/links/' + id;
+const nodeBody = n => ({name:String(n.name||'').slice(0,120), name_en:String(n.name_en||'').slice(0,120), type:n.type, role:n.role||'', role_en:n.role_en||'', note:n.note||'',
+  sectors:(Array.isArray(n.sectors) ? n.sectors : []).filter(k => SECK.includes(k)), otype:n.otype||'', level:n.level||'', area:n.area||'', status:STATUSES.includes(n.status) ? n.status : '', evidence:n.evidence||'',
+  group:String(n.group||'').slice(0,60), invited:n.invited ? String(n.invited) : '', invN:+n.invN || 0, country:String(n.country||'').toUpperCase().slice(0,2),
+  a:(typeof n.a==='number' && isFinite(n.a)) ? n.a : null, created:n.created||Date.now()});
+const linkBody = l => ({s:l.s, t:l.t, w:W(l), label:l.label||'', status:STATUSES.includes(l.status) ? l.status : '', evidence:l.evidence||'', created:l.created||Date.now()});
+const saveNode = n => write(() => STORE.set(nPath(S.pid, n.id), nodeBody(n)));
+const saveLink = l => write(() => STORE.set(lPath(S.pid, l.id), linkBody(l)));
+
+/* ---------- language ---------- */
+function applyLang(){
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-t]').forEach(el => el.textContent = T(el.dataset.t));
+  document.querySelectorAll('[data-tp]').forEach(el => el.placeholder = T(el.dataset.tp));
+  document.querySelectorAll('[data-tt]').forEach(el => el.title = T(el.dataset.tt));
+  document.querySelectorAll('[data-ta]').forEach(el => el.setAttribute('aria-label', T(el.dataset.ta)));
+  document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.lang === LANG));
+  $('#addName').placeholder = T('ph_' + S.addType);
+  $('#wlegend').innerHTML = [1,2,3,4,5].map(w => '<div class="wl"><i style="height:' + WW[w] + 'px"></i>' + w + ' · ' + wl(w) + '</div>').join('');
+  $('#net').setAttribute('aria-label', LANG === 'en' ? '3-ring network diagram' : 'แผนภาพเครือข่าย 3 วง');
+  document.title = 'Nan Network · ' + T('subtitle');
+  setTool(S.tool, true);
+  if (S.loaded){ applyPerms(); renderProjSel(S.pid); }
+  if (S.mode === 'firebase') renderAuthBtn();
+  if (svg) renderAll();
+}
+function fillClusterSel(){
+  const el = $('#clusterSel'); if (!el) return;
+  el.innerHTML = '<option value="">' + esc(T('viewCluster')) + '</option>' + SECTORS.map(x => '<option value="' + x.k + '">' + esc(T('clOnly', secName(x.k))) + '</option>').join('') + '<option value="@group">' + esc(T('clGroup')) + '</option>';
+  el.value = S.secFilter || '';
+}
+function setLang(l){ LANG = l; try { localStorage.setItem('nannetwork-lang', l); } catch(e){} applyLang(); fillClusterSel(); }
+
+/* ---------- init ---------- */
+async function init(){
+  try { const sf = localStorage.getItem('nannetwork-v3-sec'); if (sf && (sf === '@group' || SECTORS.some(x => x.k === sf))) S.secFilter = sf;
+    const cm = localStorage.getItem('nannetwork-v3-color'); if (cm === 'group') S.colorMode = 'group'; } catch(e){}
+  bindUI(); setupSvg(); applyLang(); fillClusterSel();
+  try { const v = localStorage.getItem('nannetwork-v3-view'); if (v !== 'ring') setView(['map', 'world'].includes(v) ? v : 'cluster'); } catch(e){ setView('cluster'); }
+  if (window.claude && typeof window.claude.use === 'function'){
+    S.mode = 'claude'; setStatus(T('st_loading'), 'off');
+    let db = null;
+    try { db = await window.claude.use('db'); } catch(e){ db = null; }
+    if (!db){ setStatus(T('st_signin'), 'err'); showEmpty('<b>' + T('cantLoad') + '</b><p class="muted">' + T('signinNeed') + '</p>'); return; }
+    STORE = docStore(db);
+    try {
+      const u = await window.claude.use('user');
+      if (u && typeof u.can === 'function'){ const c = await u.can('data.write'); if (c === false) S.canWrite = false; }
+    } catch(e){}
+  } else if (window.NAN_FIREBASE_CONFIG && window.NAN_FIREBASE_CONFIG.apiKey){
+    S.mode = 'firebase'; S.canWrite = false; setStatus(T('st_loading'), 'off');
+    try { STORE = await initFirebase(); }
+    catch(e){ console.error(e); S.mode='local'; S.canWrite = true; STORE = localStore(); toast(T('fbFail')); }
+  } else {
+    S.mode = 'local'; STORE = localStore();
+    if (STORE.isEmpty()) await importFromUrl('data.json', true);
+    else await refreshSeed();
+    startFeed();
+  }
+  applyPerms();
+  subscribeProjects();
+  if (S.mode === 'local') loadDataJson().then(j => { if (j && j.sources){ SOURCES = j.sources; renderPanels(true); } });
+}
+
+let FB = null;
+async function initFirebase(){
+  const V = '10.12.2', base = 'https://www.gstatic.com/firebasejs/' + V + '/';
+  await loadScript(base + 'firebase-app-compat.js');
+  await Promise.all([loadScript(base + 'firebase-firestore-compat.js'), loadScript(base + 'firebase-auth-compat.js')]);
+  firebase.initializeApp(window.NAN_FIREBASE_CONFIG);
+  const fs = firebase.firestore(), auth = firebase.auth(); FB = auth;
+  const btn = $('#authBtn'); btn.style.display = '';
+  btn.onclick = () => {
+    if (S.user) auth.signOut();
+    else auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e => toast(T('signinFail') + ' ' + (e.code||'')));
+  };
+  auth.onAuthStateChanged(async u => {
+    S.user = u; S.canWrite = false;
+    if (u){
+      try {
+        const d = await fs.doc('config/editors').get();
+        const emails = ((d.exists && d.data().emails) || []).map(x => String(x).toLowerCase());
+        S.canWrite = emails.includes(String(u.email||'').toLowerCase());
+        if (!S.canWrite) toast(T('notEditor', u.email), 4000);
+      } catch(e){ S.canWrite = false; }
+    }
+    renderAuthBtn(); applyPerms(); renderAll();
+  });
+  return docStore(fs);
+}
+function renderAuthBtn(){ const btn = $('#authBtn'); btn.textContent = S.user ? (T('signOut') + ' (' + (S.user.displayName || S.user.email) + ')') : T('signIn'); }
+function loadScript(src){ return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+
+function setStatus(txt, cls){ const s = $('#status'); s.textContent = txt; s.className = 'pill ' + (cls||''); }
+function applyPerms(){
+  document.querySelectorAll('.edit-only').forEach(el => el.style.display = S.canWrite ? '' : 'none');
+  $('#projNew').style.display = S.canWrite ? '' : 'none';
+  $('#projEdit').style.display = S.canWrite ? '' : 'none';
+  if (!S.canWrite && S.tool === 'connect') setTool('select');
+  setStatus(T('st_' + S.mode) + (S.canWrite ? '' : T('st_ro')), S.mode === 'local' ? 'warn' : (S.canWrite ? '' : 'off'));
+  $('#status').title = S.mode === 'local' ? T('st_localTip') : '';
+}
+
+/* ---------- subscriptions ---------- */
+let loadTimer = null;
+function subscribeProjects(){
+  loadTimer = setTimeout(() => { if (!S.loaded) setStatus(T('st_noconn'), 'err'); }, 10000);
+  STORE.subCol('projects', list => {
+    S.loaded = true; clearTimeout(loadTimer); applyPerms();
+    S.projects = list.sort((a,b) => (a.created||0) - (b.created||0));
+    let want = S.pid;
+    const h = location.hash.replace(/^#p-/, '');
+    if (h && S.projects.some(p => p.id === h)) want = h;
+    if (!S.projects.some(p => p.id === want)) want = S.projects.length ? S.projects[0].id : null;
+    renderProjSel(want);
+    if (want !== S.pid) openProject(want);
+    else renderAll();
+  }, e => { setStatus(T('st_loadfail'), 'err'); console.warn(e); });
+}
+function openProject(pid){
+  if (unsubN) unsubN(); if (unsubL) unsubL();
+  S.pid = pid; S.nodes = []; S.links = []; S.rawNodes = []; S.rawLinks = []; S.sel = null; S.connectFrom = null; S.tmpA = {}; S.focus = new Set(); CPOS = {}; CKEY = '';
+  zoomFit(true);
+  if (pid){
+    try { if (location.hash !== '#p-' + pid) history.replaceState(null, '', '#p-' + pid); } catch(e){}
+    unsubN = STORE.subCol('projects/' + pid + '/nodes', l => { S.rawNodes = l.filter(n => TYPES[n.type]); applyNodeFilter(); renderAll(); });
+    unsubL = STORE.subCol('projects/' + pid + '/links', l => { S.rawLinks = l; applyNodeFilter(); renderAll(); });
+  }
+  renderAll();
+}
+function renderProjSel(want){
+  const sel = $('#projSel');
+  sel.innerHTML = S.projects.length ? S.projects.map(p => '<option value="' + esc(p.id) + '"' + (p.id === want ? ' selected' : '') + '>' + esc(pn(p) || T('noName')) + '</option>').join('') : '<option>' + T('noProj') + '</option>';
+  $('#projEdit').disabled = !S.projects.length;
+}
+
+/* ---------- metrics ---------- */
+// invited persons are hidden unless asked for; "invited 2569" mode keeps only invited organisations (+ their people)
+function applyNodeFilter(){
+  let ns = (S.rawNodes || []).filter(n => !(n.type === 'person' && n.invited && !S.showInvitees));
+  if (S.invOnly){
+    const keep = new Set(ns.filter(n => n.type === 'org' && n.invited).map(n => n.id));
+    (S.rawLinks || []).forEach(l => { const a = ns.find(x => x.id === l.s), b = ns.find(x => x.id === l.t); if (!a || !b) return;
+      if (a.type === 'person' && keep.has(b.id)) keep.add(a.id); if (b.type === 'person' && keep.has(a.id)) keep.add(b.id); });
+    ns = ns.filter(n => keep.has(n.id));
+  }
+  const ids = new Set(ns.map(n => n.id));
+  S.nodes = ns; S.links = (S.rawLinks || []).filter(l => ids.has(l.s) && ids.has(l.t));
+  const hasInv = (S.rawNodes || []).some(n => n.invited), hasPpl = (S.rawNodes || []).some(n => n.invited && n.type === 'person');
+  const ib = $('#invBtn'), pb = $('#invPplBtn');
+  if (ib){ ib.style.display = hasInv ? '' : 'none'; ib.classList.toggle('on', S.invOnly); }
+  if (pb){ pb.style.display = hasPpl ? '' : 'none'; pb.classList.toggle('on', S.showInvitees); }
+}
+// participant groups (column F of the 2569 invitation list); others inferred from organisation type, else "pending"
+const GROUP_C = {'ภาครัฐ':'#2563eb','องค์กรพัฒนา':'#f59e0b','สถาบันวิชาการ/นักวิชาการ':'#db2777','เอกชน':'#dc2626','สื่อมวลชน':'#0891b2',
+  'เครือข่ายป่าชุมชน':'#15803d','เครือข่ายเกษตร':'#84cc16','แกนนำชุมชน':'#a16207','ชุมชน':'#ca8a04','พื้นที่ EU':'#4f46e5','พื้นที่ ADAP น่าน':'#0d9488',
+  'สสย.':'#9333ea','ภายในมูลนิธิฯ':'#be185d','ศรัทธาวัดอรัญฯ':'#92400e'};
+const GROUP_PENDING = 'รอยืนยัน';
+const OT_GROUP = {gov:'ภาครัฐ', local:'ภาครัฐ', puborg:'ภาครัฐ', academic:'สถาบันวิชาการ/นักวิชาการ', ngo:'องค์กรพัฒนา', intl:'องค์กรพัฒนา', business:'เอกชน'};
+function groupInfo(n){
+  if (!n) return {g:GROUP_PENDING, src:''};
+  if (n.group) return {g:n.group, src:'list'};
+  if (n.type === 'person'){ const l = S.links.find(l => l.s === n.id || l.t === n.id); const o = l ? nodeById(l.s === n.id ? l.t : l.s) : null;
+    return o && o.type !== 'person' ? groupInfo(o) : {g:GROUP_PENDING, src:''}; }
+  const g = OT_GROUP[n.otype || '']; return g ? {g, src:'otype'} : {g:GROUP_PENDING, src:''};
+}
+const groupOf = n => groupInfo(n).g;
+const GCOL = g => GROUP_C[g] || (g === GROUP_PENDING ? '#9CA3AF' : 'hsl(' + (Math.abs(hashJ(g, 9) * 997) % 360) + ',55%,45%)');
+const gName = g => g === GROUP_PENDING ? T('grpPending') : g;
+function groupList(nodes){
+  const used = new Set(nodes.filter(n => n.type !== 'issue').map(groupOf));
+  return Object.keys(GROUP_C).concat([...used].filter(g => !GROUP_C[g] && g !== GROUP_PENDING).sort(), [GROUP_PENDING]).filter(g => used.has(g)).map(g => ({k:g, c:GCOL(g)}));
+}
+const nodeFill = d => d.type === 'person' ? TYPES.person.fill : (S.colorMode === 'group' ? GCOL(groupOf(d)) : OTC(d.otype));
+function legendItems(nodes){
+  if (S.colorMode === 'group') return groupList(nodes.filter(n => n.type === 'org')).map(x => ({c:x.c, t:gName(x.k)}));
+  const used = [...new Set(nodes.filter(n => n.type === 'org').map(n => n.otype || ''))];
+  return OTYPES.map(o => o.k).concat(['']).filter(k => used.includes(k)).map(k => ({c:OTC(k), t:otName(k)}));
+}
+function computeMetrics(){
+  const ids = new Set(S.nodes.map(n => n.id));
+  const adj = {}, deg = {}, str = {};
+  S.nodes.forEach(n => { adj[n.id] = []; deg[n.id] = 0; str[n.id] = 0; });
+  S.links.forEach(l => {
+    if (!ids.has(l.s) || !ids.has(l.t) || l.s === l.t) return;
+    adj[l.s].push(l.t); adj[l.t].push(l.s);
+    deg[l.s]++; deg[l.t]++; str[l.s] += W(l); str[l.t] += W(l);
+  });
+  const V = Object.keys(adj), bc = {}, cl = {}; V.forEach(v => bc[v] = 0);
+  const n = V.length;
+  for (const s of V){
+    const st = [], P = {}, sg = {}, d = {};
+    V.forEach(v => { P[v] = []; sg[v] = 0; d[v] = -1; });
+    sg[s] = 1; d[s] = 0; const Q = [s]; let qi = 0;
+    while (qi < Q.length){ const v = Q[qi++]; st.push(v);
+      for (const w of adj[v]){ if (d[w] < 0){ d[w] = d[v] + 1; Q.push(w); } if (d[w] === d[v] + 1){ sg[w] += sg[v]; P[w].push(v); } } }
+    let h = 0; V.forEach(v => { if (v !== s && d[v] > 0) h += 1 / d[v]; });
+    cl[s] = n > 1 ? h / (n - 1) : 0; // harmonic closeness (works for disconnected graphs)
+    const dl = {}; V.forEach(v => dl[v] = 0);
+    while (st.length){ const w = st.pop(); for (const v of P[w]) dl[v] += sg[v] / sg[w] * (1 + dl[w]); if (w !== s) bc[w] += dl[w]; }
+  }
+  const norm = n > 2 ? (n-1)*(n-2) : 1;
+  V.forEach(v => bc[v] /= norm);
+  // connected components
+  const seen = new Set(); let comp = 0;
+  V.forEach(v => { if (seen.has(v)) return; comp++; const q = [v]; seen.add(v); while (q.length){ const x = q.pop(); adj[x].forEach(y => { if (!seen.has(y)){ seen.add(y); q.push(y); } }); } });
+  M = {adj, deg, str, bc, cl, comp};
+  buildSecMap();
+}
+// shared analysis used by the panel, the Excel workbook and the report
+function analysis(){
+  const ids = new Set(S.nodes.map(n => n.id));
+  const links = S.links.filter(l => ids.has(l.s) && ids.has(l.t) && l.s !== l.t);
+  const N = S.nodes.length, E = links.length;
+  const cnt = t => S.nodes.filter(n => n.type === t).length;
+  const wdist = [1,2,3,4,5].map(w => links.filter(l => W(l) === w).length);
+  const avgW = E ? links.reduce((a,l) => a + W(l), 0) / E : 0;
+  const typeOf = id => (nodeById(id) || {}).type;
+  const nbW = (id, type) => links.filter(l => l.s === id || l.t === id).map(l => ({n:nodeById(l.s === id ? l.t : l.s), w:W(l), l})).filter(x => x.n && (!type || x.n.type === type)).sort((a,b) => b.w - a.w);
+  const cov = S.nodes.filter(n => n.type === 'issue').map(i => {
+    const orgs = nbW(i.id, 'org');
+    const ppl = new Set(nbW(i.id, 'person').map(x => x.n.id));
+    orgs.forEach(o => nbW(o.n.id, 'person').forEach(p => ppl.add(p.n.id)));
+    return {n:i, orgs, ppl:ppl.size, s:M.str[i.id]||0, avg:orgs.length ? orgs.reduce((a,x) => a + x.w, 0) / orgs.length : 0};
+  }).sort((a,b) => b.s - a.s);
+  const minS = cov.length ? Math.min(...cov.map(c => c.s)) : 0;
+  const bridgeO = S.nodes.filter(n => n.type === 'org').map(o => ({n:o, list:nbW(o.id, 'issue')})).filter(x => x.list.length >= 2).sort((a,b) => b.list.length - a.list.length);
+  const bridgeP = S.nodes.filter(n => n.type === 'person').map(p => ({n:p, list:nbW(p.id, 'org')})).filter(x => x.list.length >= 2).sort((a,b) => b.list.length - a.list.length);
+  const iso = S.nodes.filter(n => !(M.deg[n.id] > 0));
+  const top = (src, k) => S.nodes.map(n => ({n, v:src[n.id]||0})).filter(x => x.v > 0).sort((a,b) => b.v - a.v).slice(0, k);
+  const stake = S.nodes.filter(n => n.type !== 'issue');
+  const sl = links.filter(l => typeOf(l.s) !== 'issue' && typeOf(l.t) !== 'issue');
+  const clusters = SECTORS.map(s => {
+    const mem = stake.filter(n => effSectors(n).includes(s.k)), ms = new Set(mem.map(n => n.id));
+    return {s, orgs:mem.filter(n => n.type === 'org'), ppl:mem.filter(n => n.type === 'person'),
+      inn:sl.filter(l => ms.has(l.s) && ms.has(l.t)).length, cross:sl.filter(l => ms.has(l.s) !== ms.has(l.t)).length};
+  });
+  const hasSec = stake.some(n => effSectors(n).length);
+  const multi = S.nodes.filter(n => n.type === 'org' && effSectors(n).length >= 2).sort((a,b) => effSectors(b).length - effSectors(a).length || (M.str[b.id]||0) - (M.str[a.id]||0));
+  const otypes = OTYPES.map(o => o.k).concat(['']).map(k => ({k, n:S.nodes.filter(n => n.type === 'org' && (n.otype || '') === k).length})).filter(x => x.n);
+  return {clusters, hasSec, multi, otypes, N, E, links, cnt, wdist, avgW, dens:N > 1 ? 2*E/(N*(N-1)) : 0, avgDeg:N ? 2*E/N : 0, comp:M.comp, cov, minS, bridgeO, bridgeP, iso, top, nbW, typeOf};
+}
+
+/* ---------- layout ---------- */
+const TAU = Math.PI * 2;
+function angleOf(n){ const t = S.tmpA[n.id]; if (typeof t === 'number') return t; return (typeof n.a === 'number' && isFinite(n.a)) ? n.a : null; }
+function circMean(arr){ let x = 0, y = 0; arr.forEach(o => { x += Math.cos(o.a) * o.w; y += Math.sin(o.a) * o.w; }); return (x === 0 && y === 0) ? null : Math.atan2(y, x); }
+function visibleSet(){
+  if (!S.focus.size) return null;
+  const vis = new Set(S.focus), orgs = new Set();
+  const nb = (set, fn) => S.links.forEach(l => { if (set.has(l.s)) fn(l.t); if (set.has(l.t)) fn(l.s); });
+  nb(S.focus, id => { const n = nodeById(id); if (n && n.type !== 'issue'){ vis.add(id); if (n.type === 'org') orgs.add(id); } });
+  nb(orgs, id => { const n = nodeById(id); if (n && n.type === 'person') vis.add(id); });
+  return vis;
+}
+function maxLen(list, cap){ let m = 0; list.forEach(n => { m = Math.max(m, Math.min(cap, dn(n).length)); }); return m; }
+// ring radii, node & font sizes and drawing extent scale with how many items each ring holds
+function computeGeometry(by){
+  const nI = by.issue.length, nO = by.org.length, nP = by.person.length;
+  const radialO = nO > 24;
+  const R0 = Math.max(150, nI * 80 / TAU);
+  let R1 = Math.max(300, R0 + 130, nO * (radialO ? 30 : 50) / TAU);
+  R1 = Math.min(R1, 600);
+  const arcO = TAU * R1 / Math.max(nO, 1);
+  const baseO = radialO ? clamp(arcO * 0.42, 5, 14) : 14;
+  const fO = radialO ? clamp(arcO * 0.72, 8, 13.5) : 15;
+  const lenO = radialO ? maxLen(by.org, 22) * fO * 0.6 + baseO + 14 : 0;
+  let R2 = Math.max(440, R1 + 140 + lenO, nP * 18 / TAU);
+  R2 = Math.min(R2, Math.max(1100, R1 + 140 + lenO));
+  const arcP = TAU * R2 / Math.max(nP, 1);
+  const baseP = clamp(arcP * 0.42, 3.5, 9);
+  const fP = clamp(arcP * 0.8, 7.5, 14.5);
+  const lenP = nP ? maxLen(by.person, 24) * fP * 0.6 + baseP * 1.5 + 12 : 0;
+  const ext = Math.max(600, R2 + lenP + 24, R1 + (radialO ? lenO : 170) + 30);
+  GEO = {R:[R0, R1, R2], baseO, baseP, fO, fP, radialO, ext};
+  RING_R = GEO.R;
+}
+function computeLayout(){
+  POS = {};
+  S.vis = visibleSet();
+  const by = {issue:[], org:[], person:[]};
+  S.nodes.forEach(n => { if (!S.vis || S.vis.has(n.id)) by[n.type].push(n); });
+  computeGeometry(by);
+  ORDER.forEach(t => by[t].sort((a,b) => (a.created||0) - (b.created||0) || String(a.id).localeCompare(String(b.id))));
+  const wts = {};
+  S.links.forEach(l => { (wts[l.s] = wts[l.s] || []).push({o:l.t, w:W(l)}); (wts[l.t] = wts[l.t] || []).push({o:l.s, w:W(l)}); });
+  ORDER.forEach((t, ri) => {
+    const list = by[t], N = list.length; if (!N) return;
+    const r = RING_R[ri], step = TAU / N;
+    const free = [];
+    list.forEach(n => { const a = S.vis ? null : angleOf(n); if (a !== null) POS[n.id] = {a, r}; else free.push(n); });
+    free.forEach(n => {
+      const nb = (wts[n.id] || []).filter(o => POS[o.o] && POS[o.o].r < r).map(o => ({a:POS[o.o].a, w:o.w}));
+      n._t = nb.length ? circMean(nb) : null;
+    });
+    const withT = free.filter(n => n._t !== null).sort((a,b) => norm(a._t) - norm(b._t));
+    const noT = free.filter(n => n._t === null);
+    const ordered = withT.concat(noT);
+    let off = -Math.PI/2;
+    if (withT.length){ const m = circMean(withT.map((n,k) => ({a:n._t - k*step, w:1}))); if (m !== null) off = m; }
+    ordered.forEach((n,k) => { POS[n.id] = {a: off + k*step, r}; delete n._t; });
+  });
+  if (S.vis && by.issue.length === 1) POS[by.issue[0].id] = {a:-Math.PI/2, r:0};
+  Object.values(POS).forEach(p => { p.x = Math.cos(p.a) * p.r; p.y = Math.sin(p.a) * p.r; });
+}
+function norm(a){ a = a % TAU; return a < 0 ? a + TAU : a; }
+function nodeR(n){
+  const b = n.type === 'org' ? GEO.baseO : (n.type === 'person' ? GEO.baseP : TYPES[n.type].base);
+  if (S.sizeBy === 'none') return b;
+  const src = S.sizeBy === 'btw' ? M.bc : M.str;
+  const vals = S.nodes.filter(x => x.type === n.type).map(x => src[x.id] || 0);
+  const mx = Math.max(0.0001, ...vals);
+  return b * (0.75 + 0.7 * Math.sqrt((src[n.id] || 0) / mx));
+}
+
+/* ---------- SVG ---------- */
+let gW, wBase, wLinks, wNodes;
+let svg, gZoom, gBand, gLinks, gHits, gNodes, gCenter, tempLine, zoom, gC, cHull, cSecLbl, cLinks, cHits, cNodes, gM, mBase, mLinks, mHits, mNodes, mLbl;
+function setupSvg(){
+  svg = d3.select('#net');
+  gZoom = svg.append('g');
+  gBand = gZoom.append('g').attr('class','bands');
+  gCenter = gZoom.append('g').attr('class','center');
+  gLinks = gZoom.append('g'); gHits = gZoom.append('g').attr('class','hits');
+  tempLine = gZoom.append('line').attr('class','temp').attr('stroke','#3d3a35').attr('stroke-width',2).attr('stroke-dasharray','6 5').style('display','none').style('pointer-events','none');
+  gNodes = gZoom.append('g');
+  gC = gZoom.append('g').attr('class','cluster').style('display','none');
+  cHull = gC.append('g'); cSecLbl = gC.append('g'); cLinks = gC.append('g'); cHits = gC.append('g').attr('class','hits'); cNodes = gC.append('g');
+  gM = gZoom.append('g').attr('class','mapv').style('display','none');
+  gW = gZoom.append('g').attr('class','worldv').style('display','none');
+  wBase = gW.append('g').attr('class','mapbase'); wLinks = gW.append('g'); wNodes = gW.append('g');
+  mBase = gM.append('g').attr('class','mapbase'); mLinks = gM.append('g'); mHits = gM.append('g').attr('class','hits'); mNodes = gM.append('g'); mLbl = gM.append('g');
+  zoom = d3.zoom().scaleExtent([0.4, 10]).on('zoom', e => { gZoom.attr('transform', e.transform); S.zk = e.transform.k; if (S.view === 'map') mapZoomAdjust(); if (S.view === 'world') worldZoomAdjust(); });
+  svg.call(zoom).on('dblclick.zoom', null);
+  svg.on('click', e => { if (e.target === svg.node() || e.target.closest('g') === gBand.node() || e.target.closest('.center') || e.target.closest('.hull') || e.target.closest('.mapbase')){ if (S.connectFrom){ S.connectFrom = null; tempLine.style('display','none'); updateBanner(); } select(null); } });
+  svg.on('mousemove', e => {
+    const PP = S.view === 'cluster' ? CPOS : S.view === 'map' ? MPOS : S.view === 'world' ? WPOS : POS;
+    if (!S.connectFrom || !PP[S.connectFrom]) return;
+    const [x,y] = d3.pointer(e, gZoom.node()), p = PP[S.connectFrom];
+    tempLine.style('display', null).attr('x1', p.x).attr('y1', p.y).attr('x2', x).attr('y2', y);
+  });
+}
+function zoomBy(k){ svg.transition().duration(250).call(zoom.scaleBy, k); }
+function zoomFit(instant){ if (!svg) return; (instant ? svg : svg.transition().duration(300)).call(zoom.transform, d3.zoomIdentity); }
+
+function linkPath(l){
+  const a = POS[l.s], b = POS[l.t]; if (!a || !b) return '';
+  const k = a.r === b.r ? 0.62 : 0.93;
+  const cx = (a.x + b.x) / 2 * k, cy = (a.y + b.y) / 2 * k;
+  return 'M' + a.x + ',' + a.y + 'Q' + cx + ',' + cy + ' ' + b.x + ',' + b.y;
+}
+const seg = (typeof Intl !== 'undefined' && Intl.Segmenter) ? new Intl.Segmenter('th', {granularity:'word'}) : null;
+function wrap(s, max){
+  s = String(s || ''); if (s.length <= max) return [s];
+  const parts = seg ? Array.from(seg.segment(s), x => x.segment) : s.split(/(\s+)/);
+  const lines = [''];
+  for (const w of parts){ const cur = lines[lines.length-1]; if ((cur + w).length > max && cur.trim()) lines.push(w.replace(/^\s+/, '')); else lines[lines.length-1] = cur + w; }
+  if (lines.length > 3){ lines.length = 3; lines[2] += '…'; }
+  return lines;
+}
+const drag = d3.drag()
+  .filter(e => S.canWrite && S.tool === 'select' && !S.vis && !e.button)
+  .on('start', (e,d) => { d._mv = false; })
+  .on('drag', (e,d) => { const [x,y] = d3.pointer(e, gZoom.node()); S.tmpA[d.id] = Math.atan2(y, x); d._mv = true; hideTip(); renderGraph(); })
+  .on('end', (e,d) => {
+    if (!d._mv) return;
+    const a = S.tmpA[d.id], n = nodeById(d.id);
+    if (n) saveNode(Object.assign({}, n, {a})).then(() => { delete S.tmpA[d.id]; });
+  });
+
+function renderBands(){
+  const [R0, R1, R2] = GEO.R;
+  const bands = [[Math.min(R2 + 90, GEO.ext - 8), '#F1FBF4'], [(R1 + R2) / 2, '#FFFBEA'], [(R0 + R1) / 2, '#FFF4E8'], [Math.max(45, R0 - 65), '#ffffff']];
+  gBand.selectAll('circle.band').data(bands).join('circle').attr('class','band').attr('r', d => d[0]).attr('fill', d => d[1]);
+  gBand.selectAll('circle.guide').data(GEO.R).join('circle').attr('class','guide').attr('r', d => d).attr('fill','none')
+    .attr('stroke', (d,i) => [TYPES.issue.stroke, TYPES.org.stroke, TYPES.person.stroke][i]).attr('stroke-opacity', .28).attr('stroke-dasharray','4 6');
+  const vb = Math.ceil(GEO.ext / 10) * 10;
+  S.vb = [-vb, -vb, 2*vb, 2*vb];
+  if (vb !== curVB){ curVB = vb; svg.attr('viewBox', S.vb.join(' ')); }
+}
+function renderGraph(){
+  if (S.view === 'cluster'){ renderCluster(); return; }
+  if (S.view === 'map'){ renderMap(); return; }
+  if (S.view === 'world'){ renderWorld(); return; }
+  computeLayout();
+  renderBands();
+  const shown = S.vis ? S.nodes.filter(n => S.vis.has(n.id)) : S.nodes;
+  const ids = new Set(shown.map(n => n.id));
+  const vis = S.links.filter(l => ids.has(l.s) && ids.has(l.t) && l.s !== l.t && W(l) >= S.minW);
+  const pj = S.projects.find(p => p.id === S.pid);
+  const cl = (S.vis && S.focus.size === 1) ? [] : wrap(pn(pj), 11);
+  gCenter.selectAll('text').data(cl).join('text').attr('text-anchor','middle').attr('y', (d,i) => (i - (cl.length-1)/2) * 20 + 6)
+    .attr('font-size', 17).attr('font-weight', 600).attr('fill', '#9a7b55').text(d => d);
+
+  gLinks.selectAll('path.link').data(vis, d => d.id).join('path').attr('class','link')
+    .attr('d', linkPath).attr('stroke-width', d => WW[W(d)]).attr('stroke-dasharray', DASH);
+  gHits.selectAll('path.linkhit').data(vis, d => d.id).join('path').attr('class','linkhit')
+    .attr('d', linkPath)
+    .on('click', (e,d) => { e.stopPropagation(); select({kind:'link', id:d.id}); })
+    .on('mouseenter', (e,d) => showTip(e, linkTip(d))).on('mousemove', moveTip).on('mouseleave', hideTip);
+
+  const ns = gNodes.selectAll('g.node').data(shown, d => d.id).join(enter => {
+    const g = enter.append('g').attr('class','node');
+    g.append('circle').attr('class','ring-sel');
+    g.append('circle').attr('class','body');
+    g.append('text').attr('class','lbl halo');
+    g.call(drag);
+    g.on('click', (e,d) => { e.stopPropagation(); onNodeClick(d); })
+     .on('dblclick', (e,d) => { e.stopPropagation(); if (d.type === 'issue') focusOnly(d.id); })
+     .on('mouseenter', (e,d) => { S.hover = d.id; applyHighlight(); showTip(e, nodeTip(d)); })
+     .on('mousemove', moveTip)
+     .on('mouseleave', () => { S.hover = null; applyHighlight(); hideTip(); });
+    return g;
+  });
+  ns.attr('transform', d => { const p = POS[d.id]; return p ? 'translate(' + p.x + ',' + p.y + ')' : ''; });
+  ns.select('circle.body').attr('r', d => nodeR(d)).attr('fill', d => TYPES[d.type].fill).attr('stroke', d => TYPES[d.type].stroke).attr('stroke-width', 1.6);
+  ns.select('circle.ring-sel').attr('r', d => nodeR(d) + 5).attr('fill','none').attr('stroke', '#3d3a35').attr('stroke-width', 2.2).attr('stroke-dasharray', d => S.connectFrom === d.id ? '4 3' : null);
+  ns.each(function(d){
+    const p = POS[d.id]; if (!p) return;
+    const t = d3.select(this).select('text.lbl'), r = nodeR(d), name = dn(d);
+    const deg = p.a * 180 / Math.PI, c = Math.cos(p.a), s = Math.sin(p.a);
+    t.selectAll('tspan').remove(); t.attr('transform', null).attr('x', null).attr('y', null).attr('font-weight', null);
+    if (d.type === 'issue'){
+      const ls = wrap(name, LANG === 'en' ? 12 : 10);
+      t.attr('text-anchor','middle').attr('font-size', 16).attr('font-weight', 600).attr('fill', '#6b3410');
+      ls.forEach((ln,i) => t.append('tspan').attr('x', 0).attr('y', (i - (ls.length-1)/2) * 18 + 5.5).text(ln));
+    } else if (d.type === 'org' && GEO.radialO){
+      const left = c < 0;
+      t.attr('font-size', GEO.fO).attr('font-weight', 500).attr('fill', '#5a4500').attr('text-anchor', left ? 'end' : 'start')
+       .attr('transform', 'rotate(' + deg + ') translate(' + (r + 5) + ',0)' + (left ? ' rotate(180)' : ''))
+       .append('tspan').attr('x', 0).attr('y', GEO.fO * 0.35).text(name.length > 22 ? name.slice(0,21) + '…' : name);
+    } else if (d.type === 'org'){
+      const ls = wrap(name, LANG === 'en' ? 18 : 16);
+      const anchor = c > 0.25 ? 'start' : (c < -0.25 ? 'end' : 'middle');
+      const dx = c * (r + 6), dy = s * (r + 6) + (Math.abs(c) <= 0.25 ? (s > 0 ? 14 : -6 - (ls.length-1)*17) : 5 - (ls.length-1)*8.5);
+      t.attr('text-anchor', anchor).attr('font-size', 15).attr('font-weight', 500).attr('fill', '#5a4500');
+      ls.forEach((ln,i) => t.append('tspan').attr('x', dx).attr('y', dy + i*17).text(ln));
+    } else {
+      const left = c < 0;
+      t.attr('font-size', GEO.fP).attr('fill', '#14532d').attr('text-anchor', left ? 'end' : 'start')
+       .attr('transform', 'rotate(' + deg + ') translate(' + (r + 4) + ',0)' + (left ? ' rotate(180)' : ''))
+       .append('tspan').attr('x', 0).attr('y', GEO.fP * 0.35).text(name.length > 24 ? name.slice(0,23) + '…' : name);
+    }
+  });
+  if (S.connectFrom && POS[S.connectFrom]){ const p = POS[S.connectFrom]; tempLine.attr('x1', p.x).attr('y1', p.y); }
+  applyHighlight();
+}
+
+/* ---------- cluster view (6 sectors) ---------- */
+// sectors a node belongs to: its own, else inherited from linked issues (orgs) or linked orgs (people)
+let SECMAP = {};
+function buildSecMap(){
+  SECMAP = {};
+  const own = n => (Array.isArray(n.sectors) ? n.sectors.filter(k => SECK.includes(k)) : []);
+  S.nodes.forEach(n => { SECMAP[n.id] = own(n); });
+  const nb = id => S.links.filter(l => l.s === id || l.t === id).map(l => nodeById(l.s === id ? l.t : l.s)).filter(Boolean);
+  ['org', 'person'].forEach(t => S.nodes.filter(n => n.type === t && !SECMAP[n.id].length).forEach(n => {
+    const from = nb(n.id).filter(o => t === 'org' ? o.type === 'issue' : o.type === 'org');
+    SECMAP[n.id] = [...new Set([].concat(...from.map(o => SECMAP[o.id] || [])))].filter(k => SECK.includes(k));
+  }));
+}
+function effSectors(n){ return (n && SECMAP[n.id]) || []; }
+function hashJ(id, k){ let h = 2166136261 ^ k; for (const ch of String(id)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h >>> 0) % 1000) / 1000 - 0.5; }
+let CPOS = {}, CKEY = '';
+function clusterCenters(N, list){
+  list = list || SECTORS; const m = list.length;
+  const Rc = m > 8 ? (130 + Math.sqrt(Math.max(N, 1)) * 24) * Math.sqrt(m / 6) : (220 + Math.sqrt(Math.max(N, 1)) * 40) * Math.max(1, Math.sqrt(m / 6)), C = {};
+  list.forEach((s, i) => { const a = -2 * Math.PI / 3 + i * 2 * Math.PI / m; C[s.k] = {x: Math.cos(a) * Rc, y: Math.sin(a) * Rc}; });
+  return C;
+}
+function cNodeR(n){
+  if (n.type === 'person') return 5.5;
+  const b = 10, src = S.sizeBy === 'btw' ? M.bc : M.str;
+  if (S.sizeBy === 'none') return b;
+  const mx = Math.max(0.0001, ...S.nodes.filter(x => x.type === n.type).map(x => src[x.id] || 0));
+  return b * (0.75 + 0.75 * Math.sqrt((src[n.id] || 0) / mx));
+}
+function hullPath(pts, pad){
+  const P = [];
+  pts.forEach(p => { for (let k = 0; k < 12; k++){ const a = k * TAU / 12; P.push([p.x + Math.cos(a) * (p.r + pad), p.y + Math.sin(a) * (p.r + pad)]); } });
+  const h = d3.polygonHull(P);
+  return h ? d3.line().curve(d3.curveCatmullRomClosed.alpha(0.5))(h) : '';
+}
+const cdrag = d3.drag()
+  .filter(e => S.tool === 'select' && !e.button)
+  .on('drag', (e, d) => { const [x, y] = d3.pointer(e, gZoom.node()); CPOS[d.id] = {x, y}; d._mv = true; hideTip(); renderCluster(true); });
+function renderCluster(noSim){
+  buildSecMap();
+  S.vis = visibleSet();
+  const GM = S.secFilter === '@group', SF = GM ? '' : (S.secFilter || '');
+  const gOf = n => GM ? [groupOf(n)] : effSectors(n), gLabel = k => GM ? gName(k) : secName(k);
+  let shown = S.nodes.filter(n => n.type !== 'issue' && (!S.vis || S.vis.has(n.id)));
+  if (SF){
+    const keep = new Set(shown.filter(n => n.type !== 'person' && effSectors(n).includes(SF)).map(n => n.id));
+    S.links.forEach(l => { const a = nodeById(l.s), b = nodeById(l.t); if (!a || !b) return;
+      if (a.type === 'person' && keep.has(b.id)) keep.add(a.id); if (b.type === 'person' && keep.has(a.id)) keep.add(b.id); });
+    shown = shown.filter(n => keep.has(n.id));
+  }
+  const ids = new Set(shown.map(n => n.id));
+  const links = S.links.filter(l => ids.has(l.s) && ids.has(l.t) && l.s !== l.t && W(l) >= S.minW);
+  const GL = GM ? groupList(shown) : SECTORS;
+  const C = SF ? Object.fromEntries(SECTORS.map(x => [x.k, {x: 0, y: 0}])) : clusterCenters(shown.length, GL);
+  // multi-sector nodes lean toward their first (primary) sector and sit on the side facing the others
+  const target = n => { const ss = gOf(n).filter(k => C[k]); if (!ss.length) return {x:0, y:0}; let x = 0, y = 0; ss.forEach(k => { x += C[k].x; y += C[k].y; });
+    x /= ss.length; y /= ss.length; const p0 = C[ss[0]]; return {x: p0.x * 0.62 + x * 0.38, y: p0.y * 0.62 + y * 0.38}; };
+  const key = S.secFilter + '#' + shown.map(n => n.id + ':' + gOf(n).join('+')).join('|') + '#' + links.map(l => l.id).join(',') + '#' + S.sizeBy;
+  if (!noSim && key !== CKEY){
+    CKEY = key;
+    const sn = shown.map(n => { const t = target(n), p = CPOS[n.id]; return {id:n.id, type:n.type, r:cNodeR(n), tx:t.x, ty:t.y, x:p ? p.x : t.x + hashJ(n.id, 1) * 90, y:p ? p.y : t.y + hashJ(n.id, 2) * 90}; });
+    const byId = {}; sn.forEach(d => byId[d.id] = d);
+    const sl = links.map(l => ({source:byId[l.s], target:byId[l.t], person:byId[l.s].type === 'person' || byId[l.t].type === 'person'}));
+    const sim = d3.forceSimulation(sn)
+      .force('x', d3.forceX(d => d.tx).strength(d => d.type === 'person' ? 0.03 : 0.1))
+      .force('y', d3.forceY(d => d.ty).strength(d => d.type === 'person' ? 0.03 : 0.1))
+      .force('link', d3.forceLink(sl).distance(l => l.person ? 20 : 90).strength(l => l.person ? 0.8 : 0.02))
+      .force('collide', d3.forceCollide(d => d.r + (d.type === 'person' ? 6 : 28)).iterations(3))
+      .force('charge', d3.forceManyBody().strength(-30).distanceMax(160))
+      .stop();
+    for (let i = 0; i < 320; i++) sim.tick();
+    sn.forEach(d => CPOS[d.id] = {x:d.x, y:d.y});
+  }
+  const P = id => CPOS[id] || {x:0, y:0};
+  // hulls + sector labels
+  const hulls = GL.filter(s => !SF || s.k === SF).map(s => {
+    // hull = primary members (first sector); secondary members appear as coloured dots on the node
+    const mem = shown.filter(n => SF ? true : gOf(n)[0] === s.k).map(n => ({x:P(n.id).x, y:P(n.id).y, r:cNodeR(n)}));
+    const sec2 = shown.filter(n => gOf(n).indexOf(s.k) > 0).length;
+    let lx = C[s.k].x * 0.7, ly = C[s.k].y * 0.7;
+    if (mem.length){
+      const mx = mem.reduce((a, m) => a + m.x, 0) / mem.length, my = mem.reduce((a, m) => a + m.y, 0) / mem.length;
+      const len = Math.hypot(C[s.k].x, C[s.k].y) || 1, ux = SF ? 0 : C[s.k].x / len, uy = SF ? -1 : C[s.k].y / len;
+      let far = 0; mem.forEach(m => { far = Math.max(far, (m.x - mx) * ux + (m.y - my) * uy + m.r); });
+      lx = mx + ux * (far + 46); ly = my + uy * (far + 46);
+    }
+    return {s, mem, sec2, d: mem.length ? hullPath(mem, 22) : '', lx, ly};
+  });
+  cHull.selectAll('path.hull').data(hulls, d => d.s.k).join('path').attr('class', 'hull').attr('d', d => d.d)
+    .attr('fill', d => d.s.c).attr('fill-opacity', 0.05).attr('stroke', d => d.s.c).attr('stroke-width', 2.6)
+    .attr('stroke-dasharray', '1 7').attr('stroke-linecap', 'round');
+  cSecLbl.selectAll('text').data(hulls, d => d.s.k).join('text').attr('class', 'halo').attr('text-anchor', 'middle')
+    .attr('x', d => d.lx).attr('y', d => d.ly + 6).attr('font-size', 21).attr('font-weight', 700).attr('fill', d => d.s.c)
+    .style('opacity', d => d.mem.length ? 1 : 0.35)
+    .attr('font-size', GM ? 17 : 21).text(d => gLabel(d.s.k) + (d.mem.length || d.sec2 ? ' ' + d.mem.length + (d.sec2 ? ' (+' + d.sec2 + ')' : '') : ''));
+  // links
+  const lp = l => { const a = P(l.s), b = P(l.t); return 'M' + a.x + ',' + a.y + 'L' + b.x + ',' + b.y; };
+  cLinks.selectAll('path.link').data(links, d => d.id).join('path').attr('class', 'link').attr('d', lp)
+    .attr('stroke-width', d => Math.max(0.8, WW[W(d)] * 0.55)).attr('stroke-dasharray', DASH);
+  cHits.selectAll('path.linkhit').data(links, d => d.id).join('path').attr('class', 'linkhit').attr('d', lp)
+    .on('click', (e, d) => { e.stopPropagation(); select({kind:'link', id:d.id}); })
+    .on('mouseenter', (e, d) => showTip(e, linkTip(d))).on('mousemove', moveTip).on('mouseleave', hideTip);
+  // nodes
+  const ns = cNodes.selectAll('g.node').data(shown, d => d.id).join(enter => {
+    const g = enter.append('g').attr('class', 'node');
+    g.append('circle').attr('class', 'ring-sel').attr('fill', 'none').attr('stroke', '#3d3a35').attr('stroke-width', 2.2);
+    g.append('path').attr('class', 'body');
+    g.append('text').attr('class', 'lbl halo');
+    g.call(cdrag);
+    g.on('click', (e, d) => { if (d._mv){ d._mv = false; return; } e.stopPropagation(); onNodeClick(d); })
+     .on('mouseenter', (e, d) => { S.hover = d.id; applyHighlight(); showTip(e, nodeTip(d)); })
+     .on('mousemove', moveTip)
+     .on('mouseleave', () => { S.hover = null; applyHighlight(); hideTip(); });
+    return g;
+  });
+  ns.attr('transform', d => 'translate(' + P(d.id).x + ',' + P(d.id).y + ')');
+  ns.select('path.body').attr('d', d => { const r = cNodeR(d) * (d.type === 'person' ? 1 : 1.1); return d3.symbol(d3.symbolCircle, Math.PI * r * r)(); })
+    .attr('fill', nodeFill)
+    .attr('stroke', d => d.type === 'person' ? TYPES.person.stroke : '#ffffff').attr('stroke-width', d => d.type === 'person' ? 1.4 : 1.2)
+    .attr('stroke-dasharray', d => d.status === 'pending' ? '2 2' : null);
+  ns.each(function(d){
+    const r = cNodeR(d), extra = d.type === 'person' || GM ? [] : effSectors(d).slice(1);
+    d3.select(this).selectAll('circle.sd').data(extra).join('circle').attr('class', 'sd').attr('r', 3.2)
+      .attr('cx', (k, i) => (i - (extra.length - 1) / 2) * 7.5).attr('cy', r * 1.1 + 5).attr('fill', k => SECTORS.find(x => x.k === k).c).attr('stroke', '#fff').attr('stroke-width', 0.8);
+  });
+  ns.select('circle.ring-sel').attr('r', d => cNodeR(d) * (d.type === 'person' ? 1 : 1.1) + 5).attr('stroke-dasharray', d => S.connectFrom === d.id ? '4 3' : null);
+  ns.select('text.lbl').attr('x', d => cNodeR(d) * (d.type === 'person' ? 1 : 1.1) + 4).attr('y', 4).attr('font-size', d => d.type === 'person' ? 11 : 13)
+    .attr('fill', d => d.type === 'person' ? '#14532d' : '#2d2a26')
+    .style('display', d => S.lblMode === 'all' || (S.lblMode === 'org' && d.type !== 'person') || (S.lblMode === 'person' && d.type === 'person') ? null : 'none')
+    .text(d => { const t = dn(d); return t.length > 30 ? t.slice(0, 29) + '…' : t; });
+  // fit view box
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  hulls.forEach(h => { x0 = Math.min(x0, h.lx - 130); x1 = Math.max(x1, h.lx + 130); y0 = Math.min(y0, h.ly - 30); y1 = Math.max(y1, h.ly + 30); });
+  shown.forEach(n => { const p = P(n.id); x0 = Math.min(x0, p.x - 30); x1 = Math.max(x1, p.x + 190); y0 = Math.min(y0, p.y - 30); y1 = Math.max(y1, p.y + 30); });
+  if (!isFinite(x0)){ x0 = -500; y0 = -500; x1 = 500; y1 = 500; }
+  const vb = [Math.floor(x0), Math.floor(y0), Math.ceil(x1 - x0), Math.ceil(y1 - y0)];
+  if (!noSim){ S.vb = vb; svg.attr('viewBox', vb.join(' ')); }
+  if (S.connectFrom && CPOS[S.connectFrom]){ const p = CPOS[S.connectFrom]; tempLine.attr('x1', p.x).attr('y1', p.y); }
+  renderClusterKey(shown);
+  applyHighlight();
+}
+function renderClusterKey(shown){
+  const wasOpen = !$('#keyCluster details') || $('#keyCluster details').open;
+  $('#keyCluster').innerHTML = '<details' + (wasOpen ? ' open' : '') + '><summary><b>' + esc(S.colorMode === 'group' ? T('ck_titleG') : T('ck_title')) + '</b></summary>' +
+    legendItems(shown).map(x => '<span class="it"><i class="sq" style="background:' + x.c + '"></i>' + esc(x.t) + '</span>').join('') +
+    '<br><span class="it"><i class="ln"></i>' + esc(T('ck_solid')) + '</span><span class="it"><i class="ln d"></i>' + esc(T('ck_dash')) + '</span>' +
+    (S.links.some(l => l.status === 'wish') ? '<span class="it"><i class="ln w"></i>' + esc(T('ck_wish')) + '</span>' : '') +
+    (S.links.some(l => l.status === 'dataneed') ? '<span class="it"><i class="ln dn"></i>' + esc(T('ck_data')) + '</span>' : '') +
+    '<span class="it"><i class="dot person" style="width:9px;height:9px"></i>' + esc(T('ck_person')) + '</span><br><span style="color:var(--muted)">' + esc(T('ck_dots')) + '<br>' + esc(T('ck_issues')) + '</span></details>';
+}
+
+/* ---------- Nan map view (network over administrative boundaries) ---------- */
+let NANGEO = null, NANGEO_P = null, MPOS = {}, MGEO = {}, MKEY = '', MPROJ = null;
+function loadNanGeo(){
+  if (NANGEO_P) return NANGEO_P;
+  NANGEO_P = fetch('nan_geo.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(g => {
+    const tam = g.tambon.features.map(f => ({n:f.properties.tam_th, a:f.properties.amp_th, lat:f.properties.lat, lon:f.properties.lon}));
+    const amp = {}; g.amphoe.features.forEach(f => { amp[f.properties.amp_th] = {lat:f.properties.lat, lon:f.properties.lon}; });
+    NANGEO = Object.assign(g, {tam, amp}); return NANGEO;
+  }).catch(e => { NANGEO_P = null; throw e; });
+  return NANGEO_P;
+}
+// district seats (tambon of the district office) for district-level placement
+const AMP_SEAT = {'เมืองน่าน':'ในเวียง','บ้านหลวง':'ป่าคาหลวง','ภูเพียง':'ม่วงตึ๊ด','เฉลิมพระเกียรติ':'ห้วยโก๋น','บ่อเกลือ':'บ่อเกลือใต้','สองแคว':'นาไร่หลวง',
+  'นาหมื่น':'บ่อแก้ว','สันติสุข':'ดู่พงษ์','เวียงสา':'กลางเวียง','ปัว':'ปัว','ท่าวังผา':'ท่าวังผา','ทุ่งช้าง':'ทุ่งช้าง','เชียงกลาง':'เชียงกลาง','นาน้อย':'นาน้อย','แม่จริม':'แม่จริม'};
+// known locations that are not in the Area field
+const GEO_FIX = [
+  [/ราชมงคล.*น่าน|มทร\.?\s*ล้านนา\s*น่าน|rmutl\s*nan/i, 'ฝายแก้ว', 'ภูเพียง'],
+  [/วิทยาลัยชุมชนน่าน|nan community college/i, 'ดู่ใต้', 'เมืองน่าน']
+];
+const TAM_SKIP = ['พระธาตุ', 'น้ำตก', 'พระพุทธบาท', 'ในเวียง', 'กลางเวียง', 'ไชยสถาน'];
+function geoAmpName(t){ t = String(t || '').trim(); if (NANGEO.amp[t]) return t; if (('เมือง' + t) in NANGEO.amp) return 'เมือง' + t; return null; }
+function geoTam(name, ampHint){
+  const c = NANGEO.tam.filter(x => x.n === name);
+  if (!c.length) return null;
+  return (ampHint && c.find(x => x.a === ampHint)) || c[0];
+}
+function geocodeNode(n){
+  const area = String(n.area || ''), name = String(n.name || '') + ' ' + String(n.name_en || ''), txt = area + ' ' + name;
+  const ampM = [...txt.matchAll(/(?:อ\.|อำเภอ)\s*([^\s,;·\/()]+)/g)].map(m => geoAmpName(m[1].replace(/จังหวัด.*$/, ''))).filter(Boolean);
+  const hint = ampM[0] || null;
+  for (const [re, t, a] of GEO_FIX){ if (re.test(name)){ const x = geoTam(t, a); if (x) return {lat:x.lat, lon:x.lon, prec:'tam', txt:T('mp_p_tam', x.n, x.a)}; } }
+  for (const m of txt.matchAll(/(?:ต\.|ตำบล)\s*([^\s,;·\/()]+)/g)){
+    const x = geoTam(m[1], hint); if (x) return {lat:x.lat, lon:x.lon, prec:'tam', txt:T('mp_p_tam', x.n, x.a)};
+  }
+  const ampOf = a => { const seat = geoTam(AMP_SEAT[a], a); const p = seat || NANGEO.amp[a]; return {lat:p.lat, lon:p.lon, prec:'amp', txt:T('mp_p_amp', a)}; };
+  if (hint) return ampOf(hint);
+  const amps = Object.keys(NANGEO.amp).filter(a => a !== 'เมืองน่าน').sort((a, b) => b.length - a.length);
+  const hit = amps.find(a => name.includes(a));
+  if (hit) return ampOf(hit);
+  const tamHit = NANGEO.tam.filter(x => x.n.length >= 4 && !TAM_SKIP.includes(x.n) && name.includes(x.n)).sort((a, b) => b.n.length - a.n.length)[0];
+  if (tamHit) return {lat:tamHit.lat, lon:tamHit.lon, prec:'tam', txt:T('mp_p_tam', tamHit.n, tamHit.a)};
+  // province level: named after Nan, or a local-type organisation whose area is Nan
+  if (/น่าน|\bnan\b/i.test(name) || (/น่าน/.test(area) && ['community', 'local', 'religious', ''].includes(n.otype || ''))){
+    const x = geoTam('ในเวียง', 'เมืองน่าน'); return {lat:x.lat, lon:x.lon, prec:'prov', txt:T('mp_p_prov')}; }
+  return {prec:'out', txt:T('mp_p_out')};
+}
+const MDRAG = d3.drag()
+  .filter(e => S.tool === 'select' && !e.button)
+  .on('drag', (e, d) => { const [x, y] = d3.pointer(e, gZoom.node()); MPOS[d.id] = {x, y}; d._mv = true; hideTip(); renderMap(true); });
+function renderMap(noSim){
+  if (!NANGEO){
+    mBase.selectAll('*').remove(); mLinks.selectAll('*').remove(); mHits.selectAll('*').remove(); mNodes.selectAll('*').remove(); mLbl.selectAll('*').remove();
+    mBase.append('text').attr('x', 0).attr('y', 0).attr('text-anchor', 'middle').attr('font-size', 20).attr('fill', '#9a8f80').text(T('mp_loading'));
+    svg.attr('viewBox', '-400 -300 800 600');
+    loadNanGeo().then(() => { MKEY = ''; if (S.view === 'map') renderMap(); }).catch(() => { mBase.selectAll('text').text(T('mp_fail')); });
+    return;
+  }
+  const Wm = 900, Hm = 1300;
+  if (!MPROJ) MPROJ = d3.geoMercator().fitExtent([[0, 0], [Wm, Hm]], NANGEO.province);
+  const path = d3.geoPath(MPROJ);
+  // ---- base map ----
+  if (!mBase.select('path.prov').size()){
+    mBase.selectAll('*').remove();
+    mBase.append('g').selectAll('path').data(NANGEO.neighbors.features).join('path').attr('d', path).attr('fill', '#f4f2ee').attr('stroke', '#ddd6cb').attr('stroke-width', 1);
+    mBase.append('g').selectAll('text').data(NANGEO.neighbors.features).join('text').attr('class', 'halo')
+      .attr('transform', f => { const c = path.centroid(f); return 'translate(' + Math.max(-60, Math.min(Wm + 60, c[0])) + ',' + Math.max(-40, Math.min(Hm + 40, c[1])) + ')'; })
+      .attr('text-anchor', 'middle').attr('font-size', 18).attr('fill', '#c3b9aa').text(f => LANG === 'en' ? f.properties.pro_en : f.properties.pro_th);
+    mBase.append('path').attr('class', 'prov').datum(NANGEO.province.features[0]).attr('d', path).attr('fill', '#fbf8f1').attr('stroke', '#8a7d6b').attr('stroke-width', 2.2);
+    mBase.append('g').selectAll('path').data(NANGEO.tambon.features).join('path').attr('d', path).attr('fill', 'none').attr('stroke', '#e6dfd2').attr('stroke-width', 0.7);
+    mBase.append('g').selectAll('path').data(NANGEO.amphoe.features).join('path').attr('d', path).attr('fill', 'none').attr('stroke', '#bcae98').attr('stroke-width', 1.3);
+    mBase.append('g').attr('class', 'tamlbl').style('display', 'none').selectAll('text').data(NANGEO.tambon.features).join('text').attr('class', 'halo')
+      .attr('text-anchor', 'middle').attr('font-size', 22).attr('fill', '#8f826e').text(f => LANG === 'en' ? f.properties.tam_en : f.properties.tam_th);
+    mBase.append('g').attr('class', 'amplbl').selectAll('text').data(NANGEO.amphoe.features).join('text').attr('class', 'halo')
+      .attr('transform', f => { const p = MPROJ([f.properties.lon, f.properties.lat]); return 'translate(' + p[0] + ',' + p[1] + ')'; })
+      .attr('text-anchor', 'middle').attr('font-size', 15).attr('font-weight', 600).attr('fill', '#b3a58f')
+      .text(f => LANG === 'en' ? f.properties.amp_en : f.properties.amp_th);
+    const lp = MPROJ([101.33, 18.55]);
+    mBase.append('text').attr('x', Math.min(Wm + 40, lp[0])).attr('y', lp[1]).attr('text-anchor', 'middle').attr('font-size', 18).attr('fill', '#c3b9aa').attr('class', 'mp-laos').text(T('mp_laos'));
+    mBase.append('text').attr('class', 'mp-src').attr('x', Wm).attr('y', Hm + 30).attr('text-anchor', 'end').attr('font-size', 11).attr('fill', '#a59b8d').text(T('mp_src'));
+    mBase.append('g').attr('class', 'outbox');
+  } else {
+    mBase.select('g.amplbl').selectAll('text').text(f => LANG === 'en' ? f.properties.amp_en : f.properties.amp_th);
+    mBase.select('text.mp-laos').text(T('mp_laos')); mBase.select('text.mp-src').text(T('mp_src'));
+  }
+  // ---- data ----
+  S.vis = visibleSet();
+  const shown = S.nodes.filter(n => n.type !== 'issue' && (!S.vis || S.vis.has(n.id)));
+  const ids = new Set(shown.map(n => n.id));
+  const links = S.links.filter(l => ids.has(l.s) && ids.has(l.t) && l.s !== l.t && W(l) >= S.minW);
+  MGEO = {};
+  shown.filter(n => n.type === 'org').forEach(n => { MGEO[n.id] = geocodeNode(n); });
+  const outs = shown.filter(n => n.type === 'org' && MGEO[n.id].prec === 'out').sort((a, b) => (M.str[b.id] || 0) - (M.str[a.id] || 0));
+  const cols = outs.length > 24 ? 2 : 1, rowH = 34, colW = 210, ox = -60 - cols * colW, oy = 60;
+  const outPos = {}; outs.forEach((n, i) => { outPos[n.id] = {x: ox + (i % cols) * colW + 14, y: oy + Math.floor(i / cols) * rowH}; });
+  const key = shown.map(n => n.id + ':' + (n.area || '') + ':' + n.name).join('|') + '#' + links.map(l => l.id).join(',') + '#' + S.sizeBy;
+  if (!noSim && key !== MKEY){
+    MKEY = key;
+    const sn = shown.map(n => {
+      const g = MGEO[n.id], r = cNodeR(n);
+      if (n.type === 'person') return {id:n.id, type:'person', r, person:true};
+      if (g.prec === 'out') return {id:n.id, type:n.type, r, fx:outPos[n.id].x, fy:outPos[n.id].y};
+      const p = MPROJ([g.lon, g.lat]);
+      return {id:n.id, type:n.type, r, tx:p[0], ty:p[1], prec:g.prec, x:p[0] + hashJ(n.id, 1) * 30, y:p[1] + hashJ(n.id, 2) * 30};
+    });
+    const byId = {}; sn.forEach(d => byId[d.id] = d);
+    // persons follow their first linked organisation
+    sn.filter(d => d.person).forEach(d => {
+      const l = links.find(l => (l.s === d.id && byId[l.t] && !byId[l.t].person) || (l.t === d.id && byId[l.s] && !byId[l.s].person));
+      const o = l ? byId[l.s === d.id ? l.t : l.s] : null;
+      MGEO[d.id] = {prec:'near', txt:T('mp_p_near')};
+      const bx = o ? (o.fx != null ? o.fx : o.tx) : Wm / 2, by = o ? (o.fy != null ? o.fy : o.ty) : Hm / 2;
+      d.tx = bx; d.ty = by; d.x = bx + hashJ(d.id, 3) * 20; d.y = by + hashJ(d.id, 4) * 20;
+    });
+    const sim = d3.forceSimulation(sn)
+      .force('x', d3.forceX(d => d.tx).strength(d => d.person ? 0.15 : d.prec === 'prov' ? 0.05 : 0.45))
+      .force('y', d3.forceY(d => d.ty).strength(d => d.person ? 0.15 : d.prec === 'prov' ? 0.05 : 0.45))
+      .force('collide', d3.forceCollide(d => d.r * 1.1 + (d.person ? 3 : 9)).iterations(4))
+      .stop();
+    for (let i = 0; i < 260; i++) sim.tick();
+    sn.forEach(d => MPOS[d.id] = {x:d.fx != null ? d.fx : d.x, y:d.fy != null ? d.fy : d.y});
+  }
+  const P = id => MPOS[id] || {x:0, y:0};
+  // outside box
+  const ob = mBase.select('g.outbox'); ob.selectAll('*').remove();
+  if (outs.length){
+    const h = Math.ceil(outs.length / cols) * rowH + 40;
+    ob.append('rect').attr('x', ox - 6).attr('y', oy - 48).attr('width', cols * colW + 8).attr('height', h + 8).attr('rx', 12)
+      .attr('fill', '#f7f5f1').attr('stroke', '#cfc6b8').attr('stroke-dasharray', '5 4');
+    ob.append('text').attr('x', ox + 8).attr('y', oy - 22).attr('font-size', 15).attr('font-weight', 700).attr('fill', '#8a7d6b').text(T('mp_out'));
+  }
+  // links: gentle arcs so overlapping lines separate
+  const lp = l => { const a = P(l.s), b = P(l.t), dx = b.x - a.x, dy = b.y - a.y, k = 0.12 + (hashJ(l.id, 5) + 0.5) * 0.1;
+    return 'M' + a.x + ',' + a.y + 'Q' + ((a.x + b.x) / 2 - dy * k) + ',' + ((a.y + b.y) / 2 + dx * k) + ' ' + b.x + ',' + b.y; };
+  mLinks.selectAll('path.link').data(links, d => d.id).join('path').attr('class', 'link').attr('d', lp)
+    .attr('stroke-width', d => Math.max(0.8, WW[W(d)] * 0.55)).attr('stroke-dasharray', DASH);
+  mHits.selectAll('path.linkhit').data(links, d => d.id).join('path').attr('class', 'linkhit').attr('d', lp)
+    .on('click', (e, d) => { e.stopPropagation(); select({kind:'link', id:d.id}); })
+    .on('mouseenter', (e, d) => showTip(e, linkTip(d))).on('mousemove', moveTip).on('mouseleave', hideTip);
+  const ns = mNodes.selectAll('g.node').data(shown, d => d.id).join(enter => {
+    const g = enter.append('g').attr('class', 'node');
+    g.append('circle').attr('class', 'ring-sel').attr('fill', 'none').attr('stroke', '#3d3a35').attr('stroke-width', 2.2);
+    g.append('circle').attr('class', 'body');
+    g.append('text').attr('class', 'lbl halo');
+    g.call(MDRAG);
+    g.on('click', (e, d) => { if (d._mv){ d._mv = false; return; } e.stopPropagation(); onNodeClick(d); })
+     .on('mouseenter', (e, d) => { S.hover = d.id; applyHighlight(); showTip(e, nodeTip(d)); })
+     .on('mousemove', moveTip)
+     .on('mouseleave', () => { S.hover = null; applyHighlight(); hideTip(); });
+    return g;
+  });
+  const R = d => cNodeR(d) * (d.type === 'person' ? 0.9 : 1.1);
+  mapZoomAdjust();
+  ns.select('circle.body').attr('r', R)
+    .attr('fill', nodeFill)
+    .attr('stroke', d => d.type === 'person' ? TYPES.person.stroke : '#fff').attr('stroke-width', d => d.type === 'person' ? 1.4 : 1.4)
+    .attr('stroke-dasharray', d => d.status === 'pending' ? '2 2' : null);
+  ns.select('circle.ring-sel').attr('r', d => R(d) + 5).attr('stroke-dasharray', d => S.connectFrom === d.id ? '4 3' : null);
+  ns.select('text.lbl').attr('x', d => R(d) + 4).attr('y', 4).attr('font-size', d => d.type === 'person' ? 10.5 : 12)
+    .attr('fill', d => d.type === 'person' ? '#14532d' : '#2d2a26')
+    .style('display', d => S.lblMode === 'all' || (S.lblMode === 'org' && d.type !== 'person') || (S.lblMode === 'person' && d.type === 'person') ? null : 'none')
+    .text(d => { const t = dn(d); return t.length > 28 ? t.slice(0, 27) + '…' : t; });
+  // view box: map + outside box
+  const x0 = outs.length ? ox - 20 : -80, vb = [Math.floor(x0), -70, Math.ceil(Wm + 120 - x0), Hm + 120];
+  if (!noSim){ S.vb = vb; svg.attr('viewBox', vb.join(' ')); }
+  if (S.connectFrom && MPOS[S.connectFrom]){ const p = MPOS[S.connectFrom]; tempLine.attr('x1', p.x).attr('y1', p.y); }
+  renderMapKey(shown);
+  applyHighlight();
+}
+// map view keeps nodes and labels the same size on screen while zooming (dense areas spread out)
+function mapZoomAdjust(kk){
+  const k = kk || S.zk || 1, P = id => MPOS[id] || {x:0, y:0};
+  mNodes.selectAll('g.node').attr('transform', d => 'translate(' + P(d.id).x + ',' + P(d.id).y + ') scale(' + (1 / Math.sqrt(k)) + ')');
+  mBase.select('g.amplbl').selectAll('text').attr('transform', f => { const p = MPROJ([f.properties.lon, f.properties.lat]); return 'translate(' + p[0] + ',' + p[1] + ') scale(' + (1 / Math.sqrt(k)) + ')'; })
+    .style('opacity', k >= 2.2 ? 0.45 : 1);
+  // sub-district (tambon) names appear when zoomed in
+  mBase.select('g.tamlbl').style('display', k >= 2.2 ? null : 'none').selectAll('text')
+    .attr('transform', f => { const p = MPROJ([f.properties.lon, f.properties.lat]); return 'translate(' + p[0] + ',' + p[1] + ') scale(' + (1 / k) + ')'; });
+}
+function renderMapKey(shown){
+  const wasOpen = !$('#keyMap details') || $('#keyMap details').open;
+  $('#keyMap').innerHTML = '<details' + (wasOpen ? ' open' : '') + '><summary><b>' + esc(S.colorMode === 'group' ? T('ck_titleG').split('·')[0] : T('ck_title').split('·')[0]) + '</b></summary>' +
+    legendItems(shown).map(x => '<span class="it"><i class="sq" style="background:' + x.c + '"></i>' + esc(x.t) + '</span>').join('') +
+    '<br><span class="it"><i class="ln"></i>' + esc(T('ck_solid')) + '</span><span class="it"><i class="ln d"></i>' + esc(T('ck_dash')) + '</span>' +
+    (S.links.some(l => l.status === 'wish') ? '<span class="it"><i class="ln w"></i>' + esc(T('ck_wish')) + '</span>' : '') +
+    (S.links.some(l => l.status === 'dataneed') ? '<span class="it"><i class="ln dn"></i>' + esc(T('ck_data')) + '</span>' : '') +
+    '<span class="it"><i class="dot person" style="width:9px;height:9px"></i>' + esc(T('ck_person')) + '</span><br><span style="color:var(--muted)">' + esc(T('mp_note')) + '</span></details>';
+}
+
+
+/* ---------- world map view: foreign / international organisations ---------- */
+let WGEO = null, WGEO_P = null, WPROJ = null, WPOS = {}, WKEY = '', WUNITS = {};
+function loadWorldGeo(){
+  if (WGEO_P) return WGEO_P;
+  WGEO_P = fetch('world_geo.json').then(r => { if (!r.ok) throw 0; return r.json(); })
+    .then(g => { g.features = g.features.filter(f => f.geometry && f.properties.name !== 'Antarctica'); WGEO = g; return g; })
+    .catch(e => { WGEO_P = null; throw e; });
+  return WGEO_P;
+}
+// capital / headquarters locations: [lat, lon, Thai name, English name]
+const CTRY = {TH:[13.75,100.5,'ไทย','Thailand'], UN:[40.75,-73.97,'สหประชาชาติ (นิวยอร์ก)','United Nations (New York)'], US:[38.9,-77.04,'สหรัฐอเมริกา','United States'],
+  CH:[46.95,7.45,'สวิตเซอร์แลนด์','Switzerland'], FR:[48.86,2.35,'ฝรั่งเศส','France'], JP:[35.68,139.69,'ญี่ปุ่น','Japan'], DE:[52.52,13.4,'เยอรมนี','Germany'],
+  GB:[51.51,-0.13,'สหราชอาณาจักร','United Kingdom'], IT:[41.9,12.5,'อิตาลี','Italy'], BE:[50.85,4.35,'เบลเยียม (สหภาพยุโรป)','Belgium (EU)'], NL:[52.37,4.9,'เนเธอร์แลนด์','Netherlands'],
+  SE:[59.33,18.07,'สวีเดน','Sweden'], NO:[59.91,10.75,'นอร์เวย์','Norway'], DK:[55.68,12.57,'เดนมาร์ก','Denmark'], FI:[60.17,24.94,'ฟินแลนด์','Finland'], AT:[48.21,16.37,'ออสเตรีย','Austria'],
+  ES:[40.42,-3.7,'สเปน','Spain'], AU:[-35.28,149.13,'ออสเตรเลีย','Australia'], NZ:[-41.29,174.78,'นิวซีแลนด์','New Zealand'], CA:[45.42,-75.7,'แคนาดา','Canada'],
+  KR:[37.57,126.98,'เกาหลีใต้','South Korea'], CN:[39.9,116.4,'จีน','China'], TW:[25.03,121.56,'ไต้หวัน','Taiwan'], LA:[17.97,102.6,'ลาว','Laos'], VN:[21.03,105.85,'เวียดนาม','Vietnam'],
+  KH:[11.56,104.92,'กัมพูชา','Cambodia'], MM:[19.76,96.08,'เมียนมา','Myanmar'], MY:[3.14,101.69,'มาเลเซีย','Malaysia'], SG:[1.35,103.82,'สิงคโปร์','Singapore'],
+  ID:[-6.2,106.85,'อินโดนีเซีย','Indonesia'], PH:[14.6,120.98,'ฟิลิปปินส์','Philippines'], IN:[28.61,77.21,'อินเดีย','India'], NP:[27.72,85.32,'เนปาล','Nepal'],
+  BD:[23.81,90.41,'บังกลาเทศ','Bangladesh'], KE:[-1.29,36.82,'เคนยา','Kenya'], BR:[-15.79,-47.88,'บราซิล','Brazil']};
+const CTRY_KW = [
+  [/wyss/i, 'CH'], [/\b(iucn|wwf)\b/i, 'CH'], [/cirad|\bird\b|ไซราด|เซอราด/i, 'FR'], [/\bjica\b|ไจก้า/i, 'JP'], [/\bgiz\b/i, 'DE'], [/\bfao\b/i, 'IT'],
+  [/\b(undp|unep|unicef|unesco|un women|unhcr|united nations)\b|สหประชาชาติ/i, 'UN'], [/usaid|world bank|ธนาคารโลก/i, 'US'], [/koica/i, 'KR'], [/\badb\b|asian development bank/i, 'PH'],
+  [/european union|สหภาพยุโรป|\beu delegation/i, 'BE'], [/aciar/i, 'AU'], [/cifor/i, 'ID'], [/icraf|world agroforestry/i, 'KE'], [/mekong river commission/i, 'LA']];
+const CTRY_TH = Object.entries(CTRY).filter(([k]) => !['TH', 'UN'].includes(k)).map(([k, v]) => [v[2].replace(/\s*\(.*$/, ''), k]);
+function countryOf(n){
+  if (n.country && CTRY[n.country]) return n.country;
+  const t = (n.name || '') + ' ' + (n.name_en || '') + ' ' + (n.area || '');
+  for (const [re, c] of CTRY_KW) if (re.test(t)) return c;
+  for (const [th, c] of CTRY_TH) if (th && (n.area || '').includes(th)) return c;
+  return 'TH';
+}
+function worldUnit(n){
+  const c = countryOf(n);
+  if (c !== 'TH' || n.otype === 'intl') return {id:n.id, c, solo:true};
+  const g = NANGEO ? geocodeNode(n) : {prec:'out'};
+  return g.prec === 'out' ? {id:'@TH', c:'TH'} : {id:'@NAN', c:'TH'};
+}
+function unitName(id){ return id === '@NAN' ? T('wd_nan') : id === '@TH' ? T('wd_th') : dn(nodeById(id)); }
+function renderWorld(noSim){
+  if (!WGEO || !NANGEO){
+    wBase.selectAll('*').remove(); wLinks.selectAll('*').remove(); wNodes.selectAll('*').remove();
+    wBase.append('text').attr('x', 0).attr('y', 0).attr('text-anchor', 'middle').attr('font-size', 20).attr('fill', '#9a8f80').text(T('mp_loading'));
+    svg.attr('viewBox', '-400 -300 800 600');
+    Promise.all([loadWorldGeo(), loadNanGeo()]).then(() => { WKEY = ''; if (S.view === 'world') renderWorld(); }).catch(() => { wBase.selectAll('text').text(T('mp_fail')); });
+    return;
+  }
+  const Ww = 1600, Hw = 820;
+  if (!WPROJ) WPROJ = d3.geoNaturalEarth1().fitExtent([[0, 0], [Ww, Hw]], WGEO);
+  const path = d3.geoPath(WPROJ);
+  if (!wBase.select('path.land').size()){
+    wBase.selectAll('*').remove();
+    wBase.append('path').attr('class', 'sphere').datum({type:'Sphere'}).attr('d', path).attr('fill', '#f3f7fa').attr('stroke', '#dfe6ec');
+    wBase.append('g').selectAll('path').data(WGEO.features).join('path').attr('class', 'land').attr('d', path)
+      .attr('fill', f => f.properties.name === 'Thailand' ? '#f4ead8' : '#efebe4').attr('stroke', '#d4ccbf').attr('stroke-width', 0.6);
+    wBase.append('g').attr('class', 'ctlbl');
+    wBase.append('text').attr('class', 'w-src').attr('x', Ww).attr('y', Hw + 26).attr('text-anchor', 'end').attr('font-size', 15).attr('fill', '#a59b8d');
+  }
+  wBase.select('text.w-src').text(T('wd_src'));
+  // units: each foreign / international organisation on its own; Thai ones grouped into "Nan" and "elsewhere in Thailand"
+  const orgs = S.nodes.filter(n => n.type === 'org' && (!S.vis || S.vis.has(n.id)));
+  const U = {}, byNode = {};
+  orgs.forEach(n => { const u = worldUnit(n); byNode[n.id] = u.id;
+    if (!U[u.id]) U[u.id] = u.solo ? {id:u.id, c:u.c, solo:true, node:n, members:[n]} : {id:u.id, c:'TH', solo:false, members:[]};
+    if (!u.solo) U[u.id].members.push(n); });
+  const NANP = [18.78, 100.78];
+  Object.values(U).forEach(u => { const ll = u.id === '@NAN' ? NANP : (CTRY[u.c] || CTRY.TH); const p = WPROJ([ll[1], ll[0]]); u.tx = p[0]; u.ty = p[1];
+    u.r = u.solo ? cNodeR(u.node) * 1.5 : 18 + Math.sqrt(u.members.length) * 4.2; });
+  WUNITS = U;
+  const L = {};
+  S.links.forEach(l => { if (W(l) < S.minW) return; const a = byNode[l.s], b = byNode[l.t]; if (!a || !b || a === b) return;
+    const k = a < b ? a + '|' + b : b + '|' + a; (L[k] = L[k] || {id:k, a, b, n:0, labels:[]}).n++; if (l.label && L[k].labels.length < 4) L[k].labels.push(l.label); });
+  const links = Object.values(L);
+  const key = Object.keys(U).sort().join(',') + '#' + links.map(l => l.id + l.n).join(',') + '#' + S.sizeBy;
+  if (!noSim && key !== WKEY){
+    WKEY = key;
+    const sn = Object.values(U).map(u => ({id:u.id, r:u.r, tx:u.tx, ty:u.ty, x:u.tx + hashJ(u.id, 1) * 10, y:u.ty + hashJ(u.id, 2) * 10}));
+    const sim = d3.forceSimulation(sn).force('x', d3.forceX(d => d.tx).strength(0.4)).force('y', d3.forceY(d => d.ty).strength(0.4))
+      .force('collide', d3.forceCollide(d => d.r + 6).iterations(4)).stop();
+    for (let i = 0; i < 260; i++) sim.tick();
+    sn.forEach(d => WPOS[d.id] = {x:d.x, y:d.y});
+  }
+  const P = id => WPOS[id] || {x:0, y:0};
+  const ctrs = [...new Set(Object.values(U).filter(u => u.solo && u.c !== 'TH').map(u => u.c))];
+  wBase.select('g.ctlbl').selectAll('text').data(ctrs, d => d).join('text').attr('class', 'halo').attr('text-anchor', 'middle').attr('fill', '#8a7d6b')
+    .attr('x', c => WPROJ([CTRY[c][1], CTRY[c][0]])[0]).attr('y', c => WPROJ([CTRY[c][1], CTRY[c][0]])[1] - 34).text(c => CTRY[c][LANG === 'en' ? 3 : 2]);
+  const lp = l => { const a = P(l.a), b = P(l.b), dx = b.x - a.x, dy = b.y - a.y; return 'M' + a.x + ',' + a.y + 'Q' + ((a.x + b.x) / 2 - dy * 0.18) + ',' + ((a.y + b.y) / 2 + dx * 0.18) + ' ' + b.x + ',' + b.y; };
+  wLinks.selectAll('path.wlink').data(links, d => d.id).join('path').attr('class', 'wlink').attr('d', lp).attr('fill', 'none').attr('stroke', '#7c6f5d')
+    .attr('stroke-opacity', 0.5).attr('stroke-width', d => Math.min(8, 1 + Math.sqrt(d.n) * 1.4)).attr('stroke-linecap', 'round').style('vector-effect', 'non-scaling-stroke')
+    .on('mouseenter', (e, d) => showTip(e, '<b>' + esc(unitName(d.a)) + ' — ' + esc(unitName(d.b)) + '</b><br>' + T('wd_links', d.n) + (d.labels.length ? '<br>' + d.labels.map(esc).join('<br>') : '')))
+    .on('mousemove', moveTip).on('mouseleave', hideTip);
+  const units = Object.values(U);
+  // solo units borrow the node's fields so selection, search highlight and tooltips behave as in the other views
+  units.forEach(u => { if (u.solo) Object.assign(u, {name:u.node.name, name_en:u.node.name_en, type:'org', otype:u.node.otype, group:u.node.group, status:u.node.status}); });
+  const ns = wNodes.selectAll('g.wu').data(units, d => d.id).join(enter => {
+    const g = enter.append('g');
+    g.append('circle').attr('class', 'ring-sel').attr('fill', 'none').attr('stroke', '#3d3a35').attr('stroke-width', 2.2).style('display', 'none');
+    g.append('circle').attr('class', 'body');
+    g.append('text').attr('class', 'lbl halo');
+    g.append('text').attr('class', 'cnt');
+    return g;
+  }).attr('class', d => 'wu' + (d.solo ? ' node' : ''));
+  ns.on('click', (e, u) => { e.stopPropagation(); if (u.solo) onNodeClick(u.node); else if (u.id === '@NAN') setView('map'); })
+    .on('mouseenter', (e, u) => { if (u.solo){ S.hover = u.id; applyHighlight(); showTip(e, nodeTip(u.node) + '<br><span style="opacity:.75">🌐 ' + esc(CTRY[u.c][LANG === 'en' ? 3 : 2]) + '</span>'); }
+      else showTip(e, '<b>' + esc(unitName(u.id)) + '</b><br>' + T('wd_n', u.members.length) + '<br><span style="opacity:.75">' + esc(u.members.slice().sort((a, b) => (M.str[b.id] || 0) - (M.str[a.id] || 0)).slice(0, 8).map(dn).join(', ')) + (u.members.length > 8 ? ' …' : '') + '</span>' + (u.id === '@NAN' ? '<br><i>' + T('wd_click') + '</i>' : '')); })
+    .on('mousemove', moveTip).on('mouseleave', () => { S.hover = null; applyHighlight(); hideTip(); });
+  ns.select('circle.body').attr('r', u => u.r).attr('fill', u => u.solo ? nodeFill(u.node) : (u.id === '@NAN' ? '#f2d9a6' : '#e6dccb'))
+    .attr('stroke', u => u.solo ? '#fff' : '#a8936f').attr('stroke-width', u => u.solo ? 1.4 : 1.6).attr('fill-opacity', u => u.solo ? 1 : 0.85)
+    .style('cursor', u => u.solo || u.id === '@NAN' ? 'pointer' : 'default');
+  ns.select('circle.ring-sel').attr('r', u => u.r + 5);
+  ns.select('text.lbl').attr('x', u => u.r + 4).attr('y', 4).attr('font-size', u => u.solo ? 19 : 21).attr('font-weight', u => u.solo ? 400 : 700).attr('fill', '#2d2a26')
+    .style('display', u => !u.solo || S.lblMode === 'all' || S.lblMode === 'org' ? null : 'none')
+    .text(u => { const t = u.solo ? dn(u.node) : unitName(u.id); return t.length > 30 ? t.slice(0, 29) + '…' : t; });
+  ns.select('text.cnt').attr('text-anchor', 'middle').attr('y', 7).attr('font-size', 19).attr('font-weight', 700).attr('fill', '#6b5a3d').text(u => u.solo ? '' : u.members.length);
+  worldZoomAdjust();
+  if (!noSim){ S.vb = [-40, -30, Ww + 80, Hw + 70]; svg.attr('viewBox', S.vb.join(' ')); }
+  renderWorldKey(units);
+  applyHighlight();
+}
+function worldZoomAdjust(kk){
+  const k = kk || S.zk || 1, P = id => WPOS[id] || {x:0, y:0};
+  wNodes.selectAll('g.wu').attr('transform', u => 'translate(' + P(u.id).x + ',' + P(u.id).y + ') scale(' + (1 / Math.sqrt(k)) + ')');
+  wBase.select('g.ctlbl').selectAll('text').attr('font-size', 18 / Math.sqrt(k));
+}
+function renderWorldKey(units){
+  const solo = units.filter(u => u.solo);
+  const wasOpen = !$('#keyWorld details') || $('#keyWorld details').open;
+  $('#keyWorld').innerHTML = '<details' + (wasOpen ? ' open' : '') + '><summary><b>' + esc(T('wd_foreign')) + ' (' + solo.length + ')</b></summary>' +
+    (solo.length ? legendItems(solo.map(u => u.node)).map(x => '<span class="it"><i class="sq" style="background:' + x.c + '"></i>' + esc(x.t) + '</span>').join('') : '<span>' + esc(T('wd_none')) + '</span>') +
+    '<br><span class="it"><i class="sq" style="background:#f2d9a6"></i>' + esc(T('wd_nan')) + '</span><span class="it"><i class="sq" style="background:#e6dccb"></i>' + esc(T('wd_th')) + '</span>' +
+    '<br><span style="color:var(--muted)">' + esc(T('wd_note')) + '</span></details>';
+}
+
+function setView(v){
+  S.view = v;
+  document.querySelectorAll('#viewSw button').forEach(b => b.classList.toggle('on', b.dataset.view === v));
+  $('#clusterSel').classList.toggle('on', v === 'cluster');
+  const c = v === 'cluster', m = v === 'map', w = v === 'world';
+  [gBand, gCenter, gLinks, gHits, gNodes].forEach(g => g.style('display', (c || m || w) ? 'none' : null));
+  gC.style('display', c ? null : 'none');
+  gM.style('display', m ? null : 'none');
+  gW.style('display', w ? null : 'none');
+  $('#keyRing').style.display = (c || m || w) ? 'none' : '';
+  $('#keyCluster').style.display = c ? 'block' : 'none';
+  $('#keyMap').style.display = m ? 'block' : 'none';
+  $('#keyWorld').style.display = w ? 'block' : 'none';
+  $('#lblSw').style.display = 'block'; $('#lblMode').style.display = (c || m || v === 'world') ? '' : 'none'; $('#colorMode').style.display = (c || m || v === 'world') ? '' : 'none';
+  const sw = $('#viewSw').getBoundingClientRect(); $('#lblSw').style.left = (sw.width + 20) + 'px'; $('#lblSw').style.right = '70px';
+  curVB = null; zoomFit(true); hideTip();
+  try { localStorage.setItem('nannetwork-v3-view', v); } catch(e){}
+  renderGraph();
+}
+const matches = (n, q) => (n.name || '').toLowerCase().includes(q) || (n.name_en || '').toLowerCase().includes(q);
+function applyHighlight(){
+  const focus = S.hover || (S.sel && S.sel.kind === 'node' ? S.sel.id : null);
+  const selLink = S.sel && S.sel.kind === 'link' ? S.sel.id : null;
+  const q = S.search.trim().toLowerCase();
+  let act = null;
+  if (focus){ act = new Set([focus].concat(M.adj[focus] || [])); }
+  else if (selLink){ const l = linkById(selLink); if (l) act = new Set([l.s, l.t]); }
+  svg.selectAll('g.node')
+    .style('opacity', d => { if (q) return matches(d, q) ? 1 : 0.18; return !act || act.has(d.id) ? 1 : 0.18; })
+    .select('circle.ring-sel').style('display', d => (S.sel && S.sel.kind === 'node' && S.sel.id === d.id) || S.connectFrom === d.id || (q && matches(d, q)) ? null : 'none');
+  svg.selectAll('path.link')
+    .attr('stroke', d => d.id === selLink ? '#b45309' : LCOL(d))
+    .style('opacity', d => {
+      if (selLink) return d.id === selLink ? 0.95 : 0.08;
+      if (focus) return (d.s === focus || d.t === focus) ? 0.85 : 0.06;
+      if (q) return 0.12;
+      return 0.42;
+    });
+}
+
+/* ---------- tooltip ---------- */
+function nodeTip(d){
+  let h = '<b>' + esc(dn(d)) + '</b><br><span style="opacity:.75">' + T('nodeMeta', tl(d.type), M.deg[d.id]||0, M.str[d.id]||0) + '</span>';
+  if (S.view === 'map' && MGEO[d.id]) h += '<br><span style="opacity:.75">📍 ' + esc(MGEO[d.id].txt) + '</span>';
+  const role = dr(d);
+  if (d.type === 'org' && role) h += '<br>' + T('tipRole') + ': ' + esc(role.length > 140 ? role.slice(0,140) + '…' : role);
+  const secs = effSectors(d);
+  if (d.type === 'org' && d.otype) h += '<br>' + esc(otName(d.otype)) + (d.level ? ' · ' + esc(d.level) : '') + (d.area ? ' · ' + esc(d.area) : '');
+  if (secs.length) h += '<br>' + secs.map(k => '<span style="color:' + SECTORS.find(x => x.k === k).c + '">●</span> ' + esc(secName(k))).join(' ');
+  if (d.status) h += '<br><span style="opacity:.75">' + esc(stName(d.status)) + '</span>';
+  if (d.note) h += '<br><i>' + esc(d.note.slice(0,120)) + '</i>';
+  return h;
+}
+function linkTip(l){
+  const a = nodeById(l.s), b = nodeById(l.t);
+  return '<b>' + esc(dn(a)) + ' — ' + esc(dn(b)) + '</b><br>' + T('tipImp', W(l), wl(W(l))) + (l.label ? '<br>' + esc(l.label) : '') + (l.status ? '<br><span style="opacity:.75">' + esc(stName(l.status)) + '</span>' : '');
+}
+function showTip(e, html){ const t = $('#tip'); t.innerHTML = html; t.style.display = 'block'; moveTip(e); }
+function moveTip(e){ const t = $('#tip'), r = $('#stage').getBoundingClientRect(); let x = e.clientX - r.left + 14, y = e.clientY - r.top + 14; if (x + 270 > r.width) x = e.clientX - r.left - 270; t.style.left = x + 'px'; t.style.top = y + 'px'; }
+function hideTip(){ $('#tip').style.display = 'none'; }
+
+/* ---------- interactions ---------- */
+function onNodeClick(d){
+  if (S.tool === 'connect' && S.canWrite){
+    if (!S.connectFrom){ S.connectFrom = d.id; updateBanner(); renderGraph(); return; }
+    if (S.connectFrom === d.id){ S.connectFrom = null; tempLine.style('display','none'); updateBanner(); renderGraph(); return; }
+    const from = S.connectFrom; S.connectFrom = null; tempLine.style('display','none'); updateBanner();
+    createLink(from, d.id, 3);
+    return;
+  }
+  select({kind:'node', id:d.id});
+}
+function createLink(s, t, w){
+  if (s === t) return;
+  const ex = S.links.find(l => (l.s === s && l.t === t) || (l.s === t && l.t === s));
+  if (ex){ toast(T('linkExists')); select({kind:'link', id:ex.id}); return; }
+  const l = {id:newId('l'), s, t, w:w||3, label:'', created:Date.now()};
+  saveLink(l).then(() => { select({kind:'link', id:l.id}); toast(T('linked')); });
+}
+function select(sel){
+  S.sel = sel;
+  if (sel) showTab('detail');
+  S.panelDirty = false;
+  renderGraph(); renderPanels(true);
+}
+function setTool(t, quiet){
+  S.tool = t; if (!quiet){ S.connectFrom = null; tempLine && tempLine.style('display','none'); }
+  $('#toolSelect').classList.toggle('on', t === 'select');
+  $('#toolConnect').classList.toggle('on', t === 'connect');
+  $('#net').classList.toggle('connect', t === 'connect');
+  $('#toolHint').textContent = T(t === 'connect' ? 'hintConnect' : 'hintSelect');
+  updateBanner(); if (!quiet && svg) renderGraph();
+}
+function updateBanner(){
+  const b = $('#banner');
+  if (S.tool !== 'connect'){ b.style.display = 'none'; return; }
+  const f = S.connectFrom && nodeById(S.connectFrom);
+  b.innerHTML = (f ? T('bannerFrom', esc(dn(f))) : T('bannerConnect')) + '<button id="bannerX">' + T('done') + '</button>';
+  b.style.display = 'block';
+  $('#bannerX').onclick = () => setTool('select');
+}
+function showTab(t){
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('sel', b.dataset.tab === t));
+  document.querySelectorAll('.tab').forEach(el => el.classList.toggle('sel', el.id === 'tab-' + t));
+}
+async function addNode(){
+  const name = $('#addName').value.trim();
+  if (!name){ $('#addName').focus(); return; }
+  if (!S.pid){ toast(T('makeProj')); return; }
+  if (S.nodes.some(n => n.type === S.addType && (n.name.trim() === name || (n.name_en||'').trim() === name))){ toast(T('dupName')); return; }
+  const n = {id:newId('n'), name, name_en: LANG === 'en' ? name : '', type:S.addType, role:'', role_en:'', note:'', a:null, created:Date.now()};
+  $('#addName').value = '';
+  await saveNode(n);
+  select({kind:'node', id:n.id});
+  setTimeout(() => { const r = $(LANG === 'en' ? '#d-role-en' : '#d-role'); if (r) r.focus(); }, 50);
+}
+async function deleteNode(id){
+  const ls = S.links.filter(l => l.s === id || l.t === id);
+  for (const l of ls) await write(() => STORE.del(lPath(S.pid, l.id)));
+  await write(() => STORE.del(nPath(S.pid, id)));
+  select(null); toast(T('deleted'));
+}
+
+/* ---------- panels ---------- */
+function panelBusy(){
+  const a = document.activeElement;
+  return a && a.closest && a.closest('aside.right') && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'range';
+}
+function renderPanels(force){
+  if (!force && panelBusy()){ S.panelDirty = true; return; }
+  S.panelDirty = false;
+  renderRoles(); renderDetail(); renderAnalysis();
+}
+function setFocus(ids){ S.focus = new Set(ids); renderFocusUI(); renderGraph(); renderPanels(true); }
+function toggleFocus(id){ const f = new Set(S.focus); if (f.has(id)) f.delete(id); else f.add(id); setFocus(f); }
+function focusOnly(id){ setFocus(S.focus.size === 1 && S.focus.has(id) ? [] : [id]); }
+function renderFocusUI(){
+  const issues = S.nodes.filter(n => n.type === 'issue').sort((a,b) => (a.created||0) - (b.created||0));
+  const ids = new Set(issues.map(n => n.id));
+  S.focus.forEach(id => { if (!ids.has(id)) S.focus.delete(id); });
+  $('#focusChips').innerHTML = issues.length ? issues.map(n => '<button class="fchip' + (S.focus.has(n.id) ? ' on' : '') + '" data-n="' + esc(n.id) + '">' + esc(dn(n)) + '</button>').join('') : '<span class="muted" style="font-size:12px">' + T('noIssues') + '</span>';
+  $('#focusChips').querySelectorAll('.fchip').forEach(b => b.onclick = () => toggleFocus(b.dataset.n));
+  $('#focusClear').disabled = !S.focus.size;
+  const fb = $('#fbanner');
+  if (!S.focus.size){ fb.style.display = 'none'; return; }
+  const vis = visibleSet() || new Set();
+  const cO = S.nodes.filter(n => n.type === 'org' && vis.has(n.id)).length, cP = S.nodes.filter(n => n.type === 'person' && vis.has(n.id)).length;
+  fb.innerHTML = T('fbanner', issues.filter(n => S.focus.has(n.id)).map(n => esc(dn(n))).join(', '), cO, cP) + ' <button id="fbClear">' + T('showAll') + '</button>';
+  fb.style.display = 'block';
+  $('#fbClear').onclick = () => setFocus([]);
+}
+function renderAll(){
+  computeMetrics();
+  renderFocusUI();
+  renderGraph();
+  renderPanels(false);
+  renderEmpty();
+}
+function renderEmpty(){
+  if (!S.loaded) return;
+  if (!S.projects.length){
+    showEmpty('<b>' + T('emptyNoProj') + '</b><p class="muted">' + (S.canWrite ? T('emptyNoProjEdit') : T('emptyNoData')) + '</p>' +
+      (S.canWrite ? '<div class="row" style="justify-content:center"><button class="btn primary" id="eNew">' + T('newProj') + '</button>' + (S.mode !== 'claude' ? '<button class="btn" id="eSeed">' + T('importSeed') + '</button>' : '') + '</div>' : ''));
+    const a = $('#eNew'); if (a) a.onclick = () => projDialog(null);
+    const b = $('#eSeed'); if (b) b.onclick = () => importFromUrl('data.json');
+  } else if (!S.nodes.length){
+    showEmpty('<b>' + T('emptyProj') + '</b><p class="muted">' + (S.canWrite ? T('emptyProjEdit') : T('emptyNoData')) + '</p>');
+  } else $('#empty').style.display = 'none';
+}
+function showEmpty(html){ $('#emptyBox').innerHTML = html; $('#empty').style.display = 'flex'; }
+
+function chipsFor(n, type){
+  const out = [];
+  S.links.forEach(l => {
+    const o = l.s === n.id ? l.t : (l.t === n.id ? l.s : null); if (!o) return;
+    const on = nodeById(o); if (on && on.type === type) out.push({n:on, w:W(l)});
+  });
+  out.sort((a,b) => b.w - a.w);
+  return out.map(x => '<span class="chip ' + type + '" title="' + esc(T('tipImp', x.w, wl(x.w))) + '">' + esc(dn(x.n)) + ' · ' + x.w + '</span>').join('');
+}
+function renderRoles(){
+  const el = $('#tab-roles');
+  const orgs = S.nodes.filter(n => n.type === 'org' && (!S.vis || S.vis.has(n.id))).sort((a,b) => (M.str[b.id]||0) - (M.str[a.id]||0) || cmpName(a,b));
+  if (!orgs.length){ el.innerHTML = '<p class="muted">' + T('rolesNone') + (S.canWrite ? T('rolesNoneEdit') : '') + '</p>'; return; }
+  el.innerHTML = (S.vis ? '<p class="hint" style="margin-top:0;color:var(--accent)">' + T('rolesFiltered', orgs.length) + '</p>' : '') +
+    '<p class="muted" style="margin-top:0;font-size:12.5px">' + T('rolesIntro') + (S.canWrite ? T('rolesClick') : '') + '</p>' +
+    orgs.map(o => {
+      const sel = S.sel && S.sel.kind === 'node' && S.sel.id === o.id, role = dr(o);
+      return '<div class="role-card' + (sel ? ' sel' : '') + '" data-n="' + esc(o.id) + '">' +
+        '<div class="rc-h"><span class="dot org"></span><b>' + esc(dn(o)) + '</b><small>' + T('nLinks', M.deg[o.id]||0) + '</small></div>' +
+        '<div class="rc-role">' + (role ? esc(role) : '<i>' + T('noRole') + (S.canWrite ? T('noRoleClick') : '') + '</i>') + '</div>' +
+        '<div class="chips">' + chipsFor(o, 'issue') + '</div>' +
+        '<div class="chips">' + chipsFor(o, 'person') + '</div></div>';
+    }).join('');
+  el.querySelectorAll('.role-card').forEach(c => c.onclick = () => {
+    const id = c.dataset.n; select({kind:'node', id});
+    setTimeout(() => { const r = $(LANG === 'en' ? '#d-role-en' : '#d-role'); if (r && S.canWrite){ r.focus(); r.setSelectionRange(r.value.length, r.value.length); } }, 30);
+  });
+}
+function evidHtml(ev){
+  const parts = String(ev || '').split(/\s*;\s*/).filter(Boolean);
+  return parts.map(p => {
+    const s = SOURCES[p];
+    if (!s){ return /^https?:\/\//.test(p) ? '<li><a href="' + esc(p) + '" target="_blank" rel="noopener">' + esc(p) + '</a></li>' : '<li>' + esc(p) + '</li>'; }
+    const urls = String(s.url || '').split(/\s*;\s*/).filter(u => /^https?:\/\//.test(u));
+    return '<li><b>' + esc(p) + '</b> ' + (urls[0] ? '<a href="' + esc(urls[0]) + '" target="_blank" rel="noopener">' + esc(s.title) + '</a>' : esc(s.title)) +
+      urls.slice(1).map((u, i) => ' <a href="' + esc(u) + '" target="_blank" rel="noopener">[' + (i + 2) + ']</a>').join('') +
+      '<br><span class="muted">' + esc([s.publisher, s.date, s.read].filter(Boolean).join(' · ')) + '</span>' + (s.supports ? '<br><span class="muted">↳ ' + esc(s.supports) + '</span>' : '') + '</li>';
+  }).join('');
+}
+function infoCard(n, conns){
+  const secs = effSectors(n), role = dr(n);
+  const loc = (MGEO[n.id] && MGEO[n.id].txt) || '';
+  const gi = n.type !== 'issue' ? groupInfo(n) : null;
+  const rows = [[T('if_group'), gi ? (gi.src === 'otype' ? T('if_groupInf', gName(gi.g)) : gName(gi.g)) : ''], [T('if_inv'), n.invited ? (n.invN ? T('if_invN', n.invN) : '✓') : ''], [T('if_area'), n.area], [T('if_country'), n.country || ''], [T('if_loc'), loc], [T('if_level'), n.level], [T('if_status'), n.status ? stName(n.status) : ''], [T('if_note'), n.note]].filter(r => r[1]);
+  const ev = evidHtml(n.evidence);
+  return '<div class="info">' +
+    (n.type === 'org' && n.otype ? '<span class="tag" style="background:' + OTC(n.otype) + '">' + esc(otName(n.otype)) + '</span>' : '') +
+    secs.map(k => { const c = (SECTORS.find(x => x.k === k) || {}).c || '#999'; return '<span class="sc" style="color:' + c + ';border-color:' + c + '">' + esc(secName(k)) + '</span>'; }).join('') +
+    (role ? '<p class="irole">' + esc(role) + '</p>' : '') +
+    (rows.length ? '<dl>' + rows.map(r => '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>').join('') + '</dl>' : '') +
+    (ev ? '<h5>' + T('if_src') + '</h5><ul>' + ev + '</ul>' : '') +
+    '<h5>' + T('if_conn', conns.length) + '</h5>' +
+    (conns.length ? '<ul class="cl">' + conns.map(c => '<li><span class="dot ' + c.o.type + '"></span><span><a href="#" data-n="' + esc(c.o.id) + '">' + esc(dn(c.o)) + '</a>' +
+      (c.l.label ? ' <em>— ' + esc(c.l.label) + '</em>' : '') + (c.l.status ? ' <em>(' + esc(stName(c.l.status)) + ')</em>' : '') + '</span></li>').join('') + '</ul>' : '<p class="muted" style="font-size:13px">' + T('noConn') + '</p>') +
+    '</div>';
+}
+function renderDetail(){
+  const el = $('#tab-detail');
+  const ro = S.canWrite ? '' : ' disabled';
+  if (!S.sel){ el.innerHTML = '<p class="muted">' + T('detailPick') + '</p>'; return; }
+  if (S.sel.kind === 'link'){
+    const l = linkById(S.sel.id); if (!l){ el.innerHTML = '<p class="muted">' + T('linkGone') + '</p>'; return; }
+    const a = nodeById(l.s), b = nodeById(l.t);
+    el.innerHTML = '<div class="det-head">' + T('linkTitle') + '</div>' +
+      '<div class="det-title"><span class="dot ' + (a?a.type:'') + '"></span> <a href="#" data-n="' + esc(l.s) + '">' + esc(dn(a)) + '</a> — <span class="dot ' + (b?b.type:'') + '"></span> <a href="#" data-n="' + esc(l.t) + '">' + esc(dn(b)) + '</a></div>' +
+      ((l.label || l.evidence) ? '<div class="info">' + (l.label ? '<p class="irole">' + esc(l.label) + '</p>' : '') + (l.status ? '<dl><dt>' + T('if_status') + '</dt><dd>' + esc(stName(l.status)) + '</dd></dl>' : '') + (l.evidence ? '<h5>' + T('if_src') + '</h5><ul>' + evidHtml(l.evidence) + '</ul>' : '') + '</div>' : '') +
+      '<label>' + T('importance') + ': <b id="lwv">' + W(l) + ' · ' + wl(W(l)) + '</b></label>' +
+      '<input type="range" id="lw" min="1" max="5" step="1" value="' + W(l) + '" style="width:100%"' + ro + '>' +
+      '<label>' + T('relation') + '<textarea id="ll" rows="3" placeholder="' + esc(T('relationPh')) + '"' + ro + '>' + esc(l.label) + '</textarea></label>' +
+      '<label>' + T('statusLbl') + '<select id="lst"' + ro + '>' + [''].concat(STATUSES).map(k => '<option value="' + k + '"' + (k === (l.status || '') ? ' selected' : '') + '>' + esc(stName(k)) + '</option>').join('') + '</select></label>' +
+      '<label>' + T('evidLbl') + '<input type="text" id="lev" value="' + esc(l.evidence) + '"' + ro + '></label>' +
+      (S.canWrite ? '<div class="row"><button class="btn primary" id="lsave">' + T('save') + '</button><button class="btn danger" id="ldel">' + T('delLink') + '</button></div>' : '');
+    el.querySelectorAll('a[data-n]').forEach(x => x.onclick = e => { e.preventDefault(); select({kind:'node', id:x.dataset.n}); });
+    if (!S.canWrite) return;
+    $('#lw').oninput = e => { $('#lwv').textContent = e.target.value + ' · ' + wl(e.target.value); };
+    $('#lw').onchange = e => saveLink(Object.assign({}, l, {w:+e.target.value}));
+    $('#lsave').onclick = () => { saveLink(Object.assign({}, l, {w:+$('#lw').value, label:$('#ll').value.trim(), status:$('#lst').value, evidence:$('#lev').value.trim()})); toast(T('saved')); $('#lsave').blur(); };
+    armDelete($('#ldel'), async () => { await write(() => STORE.del(lPath(S.pid, l.id))); select(null); });
+    return;
+  }
+  const n = nodeById(S.sel.id); if (!n){ el.innerHTML = '<p class="muted">' + T('nodeGone') + '</p>'; return; }
+  const conns = S.links.filter(l => l.s === n.id || l.t === n.id).map(l => ({l, o:nodeById(l.s === n.id ? l.t : l.s)})).filter(x => x.o)
+    .sort((a,b) => ORDER.indexOf(a.o.type) - ORDER.indexOf(b.o.type) || W(b.l) - W(a.l));
+  const linked = new Set(conns.map(c => c.o.id).concat([n.id]));
+  const opts = ORDER.map(t => {
+    const items = S.nodes.filter(x => x.type === t && !linked.has(x.id)).sort(cmpName);
+    return items.length ? '<optgroup label="' + tl(t) + '">' + items.map(x => '<option value="' + esc(x.id) + '">' + esc(dn(x)) + '</option>').join('') + '</optgroup>' : '';
+  }).join('');
+  const nameFields = '<label>' + T('nameTh') + '<input type="text" id="d-name" maxlength="120" value="' + esc(n.name) + '"' + ro + '></label>' +
+    '<label>' + T('nameEn') + '<input type="text" id="d-name-en" maxlength="120" value="' + esc(n.name_en) + '"' + ro + '></label>';
+  const roleTh = '<label>' + T('roleTh') + '<textarea id="d-role" rows="3" placeholder="' + esc(T('rolePh')) + '"' + ro + '>' + esc(n.role) + '</textarea></label>';
+  const roleEn = '<label>' + T('roleEn') + '<textarea id="d-role-en" rows="3"' + ro + '>' + esc(n.role_en) + '</textarea></label>';
+  el.innerHTML =
+    '<div class="det-head"><span class="dot ' + n.type + '"></span>' + T('nodeMeta', tl(n.type), M.deg[n.id]||0, M.str[n.id]||0) + '</div>' +
+    '<div class="det-title">' + esc(dn(n)) + '</div>' +
+    (n.type === 'issue' ? '<div class="row" style="margin-top:4px"><button class="btn sm" id="d-focus">' + (S.focus.size === 1 && S.focus.has(n.id) ? T('showAll') : T('focusThis')) + '</button></div>' : '') +
+    infoCard(n, conns) +
+    '<details class="editbox"' + (S.editOpen ? ' open' : '') + (S.canWrite ? '' : ' style="display:none"') + '><summary>✎ ' + T('if_edit') + '</summary>' +
+    (n.type === 'org' ? (LANG === 'en' ? roleEn + roleTh : roleTh + roleEn) : '') +
+    nameFields +
+    '<label>' + T('ringType') + '<select id="d-type"' + ro + '>' + ORDER.map(t => '<option value="' + t + '"' + (t === n.type ? ' selected' : '') + '>' + tl(t) + '</option>').join('') + '</select></label>' +
+    '<label>' + T('sectorsLbl') + '</label><div class="secchk">' + SECTORS.map(x => '<label><input type="checkbox" class="d-sec" value="' + x.k + '"' + ((n.sectors || []).includes(x.k) ? ' checked' : '') + ro + '><i class="sw" style="background:' + x.c + '"></i>' + esc(secName(x.k)) + '</label>').join('') + '</div>' +
+    (!(n.sectors || []).length && effSectors(n).length ? '<p class="hint">↳ ' + esc(effSectors(n).map(secName).join(', ')) + '</p>' : '') +
+    (n.type === 'org' ? '<label>' + T('otypeLbl') + '<select id="d-otype"' + ro + '>' + [''].concat(OTYPES.map(o => o.k)).map(k => '<option value="' + k + '"' + (k === (n.otype || '') ? ' selected' : '') + '>' + esc(otName(k)) + '</option>').join('') + '</select></label>' +
+      '<label>' + T('levelLbl') + '<input type="text" id="d-level" value="' + esc(n.level) + '"' + ro + '></label>' +
+      '<label>' + T('areaLbl') + '<input type="text" id="d-area" value="' + esc(n.area) + '"' + ro + '></label>' +
+      '<label>' + T('countryLbl') + '<input type="text" id="d-country" maxlength="2" value="' + esc(n.country || '') + '"' + ro + '></label>' +
+      '<label>' + T('groupLbl') + '<input type="text" id="d-group" list="grpList" value="' + esc(n.group || '') + '"' + ro + '><datalist id="grpList">' + Object.keys(GROUP_C).map(g => '<option value="' + esc(g) + '">').join('') + '</datalist></label>' : '') +
+    '<label>' + T('statusLbl') + '<select id="d-status"' + ro + '>' + [''].concat(STATUSES).map(k => '<option value="' + k + '"' + (k === (n.status || '') ? ' selected' : '') + '>' + esc(stName(k)) + '</option>').join('') + '</select></label>' +
+    '<label>' + T('evidLbl') + '<input type="text" id="d-evid" value="' + esc(n.evidence) + '"' + ro + '></label>' +
+    '<label>' + T('note') + '<textarea id="d-note" rows="2"' + ro + '>' + esc(n.note) + '</textarea></label>' +
+    (S.canWrite ? '<div class="row"><button class="btn primary" id="d-save">' + T('save') + '</button><button class="btn danger" id="d-del">' + T('del') + '</button></div>' : '') +
+    '<h4>' + T('connections', conns.length) + '</h4>' +
+    (conns.length ? '<ul class="conn">' + conns.map(c => '<li data-l="' + esc(c.l.id) + '"><span class="dot ' + c.o.type + '"></span><a href="#" data-n="' + esc(c.o.id) + '" title="' + esc(c.l.label || dn(c.o)) + '">' + esc(dn(c.o)) + '</a><input type="range" class="cw" min="1" max="5" value="' + W(c.l) + '" title="' + esc(T('importance')) + '"' + ro + '><span class="wv">' + W(c.l) + '</span>' + (S.canWrite ? '<button class="x" title="' + esc(T('delLinkT')) + '">×</button>' : '<span></span>') + '</li>').join('') + '</ul>' : '<p class="muted" style="font-size:13px">' + T('noConn') + '</p>') +
+    (S.canWrite && opts ? '<div class="addlink"><select id="d-target">' + opts + '</select><select id="d-w">' + [1,2,3,4,5].map(w => '<option value="' + w + '"' + (w === 3 ? ' selected' : '') + '>' + w + '</option>').join('') + '</select><button class="btn" id="d-link">' + T('linkBtn') + '</button></div><p class="hint">' + T('linkHint') + '</p>' : '') +
+    '</details>';
+  const eb = el.querySelector('details.editbox'); if (eb) eb.ontoggle = () => { S.editOpen = eb.open; };
+  el.querySelectorAll('a[data-n]').forEach(x => x.onclick = e => { e.preventDefault(); select({kind:'node', id:x.dataset.n}); });
+  const df = $('#d-focus'); if (df) df.onclick = () => focusOnly(n.id);
+  if (!S.canWrite) return;
+  $('#d-save').onclick = () => {
+    const name = $('#d-name').value.trim(), name_en = $('#d-name-en').value.trim();
+    if (!name && !name_en){ toast(T('needName')); return; }
+    const type = $('#d-type').value;
+    const upd = Object.assign({}, n, {name: name || name_en, name_en, type, note:$('#d-note').value.trim(),
+      role:$('#d-role') ? $('#d-role').value.trim() : (n.role||''), role_en:$('#d-role-en') ? $('#d-role-en').value.trim() : (n.role_en||''),
+      sectors:[...document.querySelectorAll('.d-sec:checked')].map(x => x.value), status:$('#d-status').value, evidence:$('#d-evid').value.trim(),
+      otype:$('#d-otype') ? $('#d-otype').value : (n.otype||''), level:$('#d-level') ? $('#d-level').value.trim() : (n.level||''), area:$('#d-area') ? $('#d-area').value.trim() : (n.area||''), country:$('#d-country') ? $('#d-country').value.trim().toUpperCase() : (n.country||''), group:$('#d-group') ? $('#d-group').value.trim() : (n.group||'')});
+    if (type !== n.type) upd.a = null;
+    saveNode(upd).then(() => toast(T('saved'))); $('#d-save').blur();
+  };
+  ['#d-role', '#d-role-en'].forEach(sel => { const r = $(sel); if (r) r.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('#d-save').click(); }); });
+  ['#d-name', '#d-name-en'].forEach(sel => $(sel).addEventListener('keydown', e => { if (e.key === 'Enter') $('#d-save').click(); }));
+  armDelete($('#d-del'), () => deleteNode(n.id));
+  el.querySelectorAll('ul.conn li').forEach(li => {
+    const l = linkById(li.dataset.l);
+    const r = li.querySelector('.cw');
+    r.oninput = () => { li.querySelector('.wv').textContent = r.value; };
+    r.onchange = () => saveLink(Object.assign({}, l, {w:+r.value}));
+    li.querySelector('.x').onclick = () => write(() => STORE.del(lPath(S.pid, l.id)));
+  });
+  const dl = $('#d-link'); if (dl) dl.onclick = () => {
+    const t = $('#d-target').value; if (!t) return;
+    saveLink({id:newId('l'), s:n.id, t, w:+$('#d-w').value, label:'', created:Date.now()});
+  };
+}
+function searchHits(q){
+  q = q.trim().toLowerCase(); if (!q) return [];
+  const score = n => { const a = (n.name || '').toLowerCase(), b = (n.name_en || '').toLowerCase();
+    if (a === q || b === q) return 0; if (a.startsWith(q) || b.startsWith(q)) return 1; if (a.includes(q) || b.includes(q)) return 2;
+    if ((n.role || '').toLowerCase().includes(q) || (n.area || '').toLowerCase().includes(q) || (n.note || '').toLowerCase().includes(q)) return 3; return 9; };
+  return S.nodes.map(n => ({n, s:score(n)})).filter(x => x.s < 9).sort((a, b) => a.s - b.s || ORDER.indexOf(a.n.type) - ORDER.indexOf(b.n.type) || cmpName(a.n, b.n)).map(x => x.n);
+}
+function renderSearchRes(){
+  const box = $('#searchRes'), q = S.search.trim();
+  if (!q){ box.style.display = 'none'; return; }
+  const hits = searchHits(q), top = hits.slice(0, 8);
+  box.innerHTML = top.length ? top.map((n, i) => '<div class="it' + (i === 0 ? ' on' : '') + '" data-id="' + esc(n.id) + '"><span class="dot ' + n.type + '"></span><span>' + esc(dn(n)) +
+      '<small>' + esc([tl(n.type), n.type === 'org' && n.otype ? otName(n.otype) : '', n.area || ''].filter(Boolean).join(' · ')) + '</small></span></div>').join('') +
+      (hits.length > top.length ? '<div class="none">' + T('if_more', hits.length - top.length) + '</div>' : '')
+    : '<div class="none">' + T('if_none') + '</div>';
+  box.style.display = 'block';
+  box.querySelectorAll('.it').forEach(x => x.onmousedown = e => { e.preventDefault(); pickSearch(x.dataset.id); });
+  // a single match opens its details straight away
+  if (hits.length === 1 && q.length >= 2 && !(S.sel && S.sel.kind === 'node' && S.sel.id === hits[0].id)) select({kind:'node', id:hits[0].id});
+}
+function pickSearch(id){
+  $('#searchRes').style.display = 'none';
+  select({kind:'node', id});
+  centerOn(id);
+}
+function centerOn(id){
+  const PP = S.view === 'cluster' ? CPOS : S.view === 'map' ? MPOS : S.view === 'world' ? WPOS : POS, p = PP[id]; if (!p || !svg) return;
+  const vb = (svg.attr('viewBox') || '0 0 1 1').split(/[\s,]+/).map(Number), cx = vb[0] + vb[2] / 2, cy = vb[1] + vb[3] / 2, k = 1.8;
+  svg.transition().duration(450).call(zoom.transform, d3.zoomIdentity.translate(cx - k * p.x, cy - k * p.y).scale(k));
+}
+function armDelete(btn, fn){
+  if (!btn) return;
+  btn.onclick = () => {
+    if (btn.classList.contains('armed')){ fn(); return; }
+    btn.classList.add('armed'); const old = btn.textContent; btn.textContent = T('confirmDel');
+    setTimeout(() => { if (btn.isConnected){ btn.classList.remove('armed'); btn.textContent = old; } }, 3000);
+  };
+}
+function bars(items, fmt){
+  const mx = Math.max(0.0001, ...items.map(x => x.v));
+  return '<div class="bars">' + items.map(x => '<div class="b" data-n="' + esc(x.n.id) + '"><span><i class="dot ' + x.n.type + '"></i>' + esc(dn(x.n)) + '</span><div class="track"><div class="fill" style="width:' + (x.v/mx*100).toFixed(1) + '%"></div></div><span class="v">' + fmt(x.v) + '</span></div>').join('') + '</div>';
+}
+function renderAnalysis(){
+  const el = $('#tab-analysis');
+  if (!S.nodes.length){ el.innerHTML = '<p class="muted">' + T('noData') + '</p>'; return; }
+  const A = analysis();
+  const wmax = Math.max(1, ...A.wdist);
+  el.innerHTML =
+    '<div class="row" style="margin:0 0 10px"><button class="btn sm" id="aXlsx">⬇ Excel</button><button class="btn sm" id="aReport">⬇ ' + (LANG === 'en' ? 'Report' : 'รายงาน') + '</button></div>' +
+    '<div class="kpis"><div class="kpi"><b>' + A.cnt('issue') + '</b><span>' + T('types_issue') + '</span></div><div class="kpi"><b>' + A.cnt('org') + '</b><span>' + T('types_org') + '</span></div><div class="kpi"><b>' + A.cnt('person') + '</b><span>' + T('types_person') + '</span></div>' +
+    '<div class="kpi"><b>' + A.E + '</b><span>' + T('k_links') + '</span></div><div class="kpi"><b>' + A.avgDeg.toFixed(1) + '</b><span>' + T('k_avg') + '</span></div><div class="kpi"><b>' + (A.dens*100).toFixed(1) + '%</b><span>' + T('k_dens') + '</span></div>' +
+    '<div class="kpi"><b>' + A.avgW.toFixed(1) + '</b><span>' + T('k_avgw') + '</span></div><div class="kpi"><b>' + A.comp + '</b><span>' + T('k_comp') + '</span></div><div class="kpi"><b>' + A.iso.length + '</b><span>' + T('k_iso') + '</span></div></div>' +
+    (A.hasSec ? '<h4>' + T('a_clusters') + '</h4><table class="cov"><tr><th>' + T('c_sector') + '</th><th>' + T('c_orgs') + '</th><th>' + T('ck_person') + '</th><th>' + T('c_int') + '</th><th>' + T('c_cross') + '</th></tr>' +
+      A.clusters.map(c => '<tr><td><span style="color:' + c.s.c + '">●</span> ' + esc(secName(c.s.k)) + '</td><td>' + c.orgs.length + '</td><td>' + c.ppl.length + '</td><td>' + c.inn + '</td><td>' + c.cross + '</td></tr>').join('') + '</table>' +
+      (A.multi.length ? '<h4>' + T('a_multi') + '</h4>' + bars(A.multi.slice(0, 10).map(n => ({n, v:effSectors(n).length})), v => T('nSectors', v)) : '') : '') +
+    (A.otypes.length > 1 || (A.otypes[0] && A.otypes[0].k) ? '<h4>' + T('a_otypes') + '</h4><div class="chips">' + A.otypes.map(o => '<span class="chip" style="border-color:' + OTC(o.k) + '"><span style="color:' + OTC(o.k) + '">■</span> ' + esc(otName(o.k)) + ' · ' + o.n + '</span>').join('') + '</div>' : '') +
+    '<h4>' + T('a_wdist') + '</h4><div class="bars">' + A.wdist.map((c,i) => '<div class="b" style="cursor:default"><span>' + (i+1) + ' · ' + wl(i+1) + '</span><div class="track"><div class="fill" style="width:' + (c/wmax*100).toFixed(1) + '%"></div></div><span class="v">' + c + '</span></div>').join('') + '</div>' +
+    '<h4>' + T('a_str') + '</h4>' + bars(A.top(M.str, 8), v => v) +
+    '<h4>' + T('a_btw') + '</h4><p class="hint" style="margin-top:0">' + T('a_btwHint') + '</p>' + bars(A.top(M.bc, 8), v => v.toFixed(2)) +
+    '<h4>' + T('a_clo') + '</h4><p class="hint" style="margin-top:0">' + T('a_cloHint') + '</p>' + bars(A.top(M.cl, 8), v => v.toFixed(2)) +
+    (A.cov.length ? '<h4>' + T('a_cov') + '</h4><table class="cov"><tr><th>' + T('c_issue') + '</th><th>' + T('c_orgs') + '</th><th>' + T('c_ppl') + '</th><th>' + T('c_str') + '</th></tr>' +
+      A.cov.map(c => '<tr' + (c.s === A.minS && A.cov.length > 1 ? ' class="low" title="' + esc(T('weakIssue')) + '"' : '') + '><td>' + esc(dn(c.n)) + '</td><td>' + c.orgs.length + '</td><td>' + c.ppl + '</td><td>' + c.s + '</td></tr>').join('') +
+      '</table><p class="hint">' + T('a_covHint') + '</p>' : '') +
+    (A.bridgeO.length ? '<h4>' + T('a_bridgeOrg') + '</h4>' + bars(A.bridgeO.map(x => ({n:x.n, v:x.list.length})), v => T('nIssues', v)) : '') +
+    (A.bridgeP.length ? '<h4>' + T('a_bridgeP') + '</h4>' + bars(A.bridgeP.map(x => ({n:x.n, v:x.list.length})), v => T('nOrgs', v)) : '') +
+    (A.iso.length ? '<h4>' + T('a_iso', A.iso.length) + '</h4><div class="chips">' + A.iso.map(n => '<span class="chip ' + n.type + '">' + esc(dn(n)) + '</span>').join('') + '</div>' : '');
+  el.querySelectorAll('.b[data-n]').forEach(b => b.onclick = () => select({kind:'node', id:b.dataset.n}));
+  $('#aXlsx').onclick = exportXlsx; $('#aReport').onclick = exportReport;
+}
+
+/* ---------- projects ---------- */
+function modal(html){ $('#modalBox').innerHTML = html; $('#modal').style.display = 'flex'; }
+function closeModal(){ $('#modal').style.display = 'none'; }
+function projDialog(p){
+  modal('<h3>' + T(p ? 'projEditT' : 'projNewT') + '</h3>' +
+    '<label>' + T('projName') + '<input type="text" id="pName" maxlength="100" value="' + esc(p ? p.name : '') + '"></label>' +
+    '<label>' + T('projNameEn') + '<input type="text" id="pNameEn" maxlength="100" value="' + esc(p ? p.name_en : '') + '"></label>' +
+    '<label>' + T('projDesc') + '<textarea id="pDesc" rows="3">' + esc(p ? p.desc : '') + '</textarea></label>' +
+    '<div class="row"><button class="btn primary" id="pOk">' + T(p ? 'save' : 'create') + '</button><button class="btn" id="pCancel">' + T('cancel') + '</button><span class="spacer"></span>' + (p ? '<button class="btn danger" id="pDel">' + T('delProj') + '</button>' : '') + '</div>');
+  $('#pName').focus();
+  $('#pCancel').onclick = closeModal;
+  $('#pOk').onclick = async () => {
+    const name = $('#pName').value.trim(), name_en = $('#pNameEn').value.trim();
+    if (!name && !name_en){ $('#pName').focus(); return; }
+    const id = p ? p.id : newId('p');
+    await write(() => STORE.set(pPath(id), {name: name || name_en, name_en, desc:$('#pDesc').value.trim(), created:p ? (p.created||Date.now()) : Date.now()}));
+    closeModal();
+    if (!p){ S.pid = null; location.hash = 'p-' + id; openProject(id); }
+  };
+  if (p) armDelete($('#pDel'), async () => {
+    const pid = p.id; closeModal();
+    const ns = S.pid === pid ? S.nodes.slice() : [], ls = S.pid === pid ? S.links.slice() : [];
+    for (const l of ls) await write(() => STORE.del(lPath(pid, l.id)));
+    for (const n of ns) await write(() => STORE.del(nPath(pid, n.id)));
+    await write(() => STORE.del(pPath(pid)));
+    S.pid = null; history.replaceState(null, '', location.pathname); toast(T('projDeleted'));
+  });
+}
+
+/* ---------- import / export JSON ---------- */
+function projectData(){
+  const p = S.projects.find(x => x.id === S.pid) || {};
+  return {format:'nannetwork-v1', exported:new Date().toISOString(), projects:[{id:S.pid, name:p.name||'', name_en:p.name_en||'', desc:p.desc||'', created:p.created||Date.now(),
+    nodes:S.nodes.map(n => Object.assign({id:n.id}, nodeBody(n))), links:S.links.map(l => Object.assign({id:l.id}, linkBody(l)))}]};
+}
+function exportJson(){
+  const txt = JSON.stringify(projectData(), null, 1);
+  modal('<h3>' + T('jsonTitle') + '</h3><p class="muted" style="font-size:13px">' + T('jsonHint') + '</p>' +
+    '<textarea id="jx" rows="10" readonly style="font-family:monospace;font-size:12px">' + esc(txt) + '</textarea>' +
+    '<div class="row"><button class="btn primary" id="jCopy">' + T('copy') + '</button><button class="btn" id="jDl">' + T('dlFile') + '</button><button class="btn" id="jClose">' + T('close') + '</button></div>');
+  $('#jClose').onclick = closeModal;
+  $('#jCopy').onclick = () => { navigator.clipboard.writeText(txt).then(() => toast(T('copied')), () => { $('#jx').select(); toast(T('pressCopy')); }); };
+  $('#jDl').onclick = () => saveFile(fileBase() + '.json', new Blob([txt], {type:'application/json'}));
+}
+async function importData(obj, quiet, overwrite){
+  let projs = [];
+  if (obj && Array.isArray(obj.projects)) projs = obj.projects;
+  else if (obj && Array.isArray(obj.nodes)) projs = [obj];
+  if (!projs.length){ toast(T('badFile')); return; }
+  let firstId = null;
+  const okId = x => x && /^[A-Za-z0-9_\-]+$/.test(x);
+  for (const p of projs){
+    let pid = okId(p.id) ? p.id : newId('p');
+    if (!overwrite && S.projects.some(x => x.id === pid)) pid = newId('p');
+    firstId = firstId || pid;
+    await write(() => STORE.set(pPath(pid), {name:p.name || p.name_en || T('importedProj'), name_en:p.name_en || '', desc:p.desc || '', created:p.created || Date.now()}));
+    const idmap = {};
+    for (const n of (p.nodes || [])){
+      if (!TYPES[n.type]) continue;
+      const id = okId(n.id) ? n.id : newId('n'); idmap[n.id] = id;
+      await write(() => STORE.set(nPath(pid, id), nodeBody(n)));
+    }
+    for (const l of (p.links || [])){
+      const s = idmap[l.s], t = idmap[l.t]; if (!s || !t) continue;
+      const id = okId(l.id) ? l.id : newId('l');
+      await write(() => STORE.set(lPath(pid, id), linkBody(Object.assign({}, l, {s, t}))));
+    }
+  }
+  if (!quiet) toast(T('imported', projs.length));
+  if (firstId && S.loaded){ S.pid = null; openProject(firstId); renderProjSel(firstId); }
+}
+const SEED_KEY = 'nannetwork-v3-seed';
+async function importFromUrl(url, quiet){
+  try {
+    const r = await fetch(url, {cache:'no-store'}); if (!r.ok) throw 0;
+    const j = await r.json(); await importData(j, quiet);
+    try { if (j.seedVersion) localStorage.setItem(SEED_KEY, j.seedVersion); } catch(e){}
+  }
+  catch(e){ if (!quiet) toast(T('seedFail')); }
+}
+// local mode: when data.json has a newer seedVersion, overwrite the seeded projects in place (same ids; local-only items are kept)
+async function refreshSeed(){
+  try {
+    const r = await fetch('data.json', {cache:'no-store'}); if (!r.ok) return;
+    const j = await r.json(); let cur = null;
+    try { cur = localStorage.getItem(SEED_KEY); } catch(e){}
+    if (!j.seedVersion || j.seedVersion === cur) return;
+    await importData(j, true, true);
+    try { localStorage.setItem(SEED_KEY, j.seedVersion); } catch(e){}
+    toast(T('seedUpdated'));
+  } catch(e){}
+}
+
+
+/* ---------- live survey feed (Google Form → Apps Script JSON) — local mode only ---------- */
+const FEED = (() => {
+  const c = Object.assign({projectId:'nan-forum-2569', refreshSec:30, baseProject:'@forumBase', basePersons:true}, window.NAN_FORM_FEED || {});
+  try { const q = new URLSearchParams(location.search).get('feed'); if (q && /^https:\/\//.test(q)) c.url = q; } catch(e){}
+  return c.url ? c : null;
+})();
+let feedLast = null, feedCount = -1, feedFormUrl = '';
+const HASH0 = location.hash;
+const fKey = s => String(s || '').normalize('NFC').toLowerCase().replace(/[\s​.,;:()\[\]{}"'“”‘’\-–—_\/\\|ฯ]+/g, '');
+const fHash = s => { let h = 2166136261; for (const ch of s){ h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
+const SEC_KW = {
+  env:['ป่า','น้ำ','ดิน','ไฟป่า','หมอกควัน','pm','ทรัพยากร','สิ่งแวดล้อม','ขยะ','อากาศ','สัตว์ป่า','ลุ่มน้ำ','ภูมิอากาศ','คาร์บอน','ความหลากหลาย','อนุรักษ์'],
+  agri:['เกษตร','ข้าว','ผัก','อินทรีย์','ปศุสัตว์','วัว','โค','ไก่','ประมง','ปลา','พืช','กาแฟ','ไม้ผล','ปุ๋ย','pgs','gap','ฟาร์ม','เมล็ดพันธุ์'],
+  econ:['เศรษฐกิจ','รายได้','ตลาด','ธุรกิจ','วิสาหกิจ','การเงิน','ทุน','อาชีพ','ผลิตภัณฑ์','otop','สหกรณ์','แปรรูป','การค้า'],
+  tourism:['ท่องเที่ยว','โฮมสเตย์','ที่พัก'],
+  culture:['วัฒนธรรม','ประเพณี','ภูมิปัญญา','ผ้า','หัตถกรรม','ศิลป','ประวัติศาสตร์','วัด','ศาสนา','เยาวชน','การศึกษา','โรงเรียน','ชาติพันธุ์','เด็ก'],
+  health:['สุขภาพ','อาหาร','โภชนาการ','สมุนไพร','โรค','อนามัย','สาธารณสุข','ผู้สูงอายุ','โรงพยาบาล','รพ.']
+};
+const kwSectors = txt => { const t = String(txt || '').toLowerCase(); return SECK.filter(k => SEC_KW[k].some(w => t.includes(w))); };
+
+const TH = function(){ const L = LANG; LANG = 'th'; try { return T.apply(null, arguments); } finally { LANG = L; } };
+const EN = function(){ const L = LANG; LANG = 'en'; try { return T.apply(null, arguments); } finally { LANG = L; } };
+let DJ_P = null, SOURCES = {};
+function loadDataJson(){ if (!DJ_P) DJ_P = fetch('data.json', {cache:'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null); return DJ_P; }
+let feedBase = null;   // {nodes:[], links:[]} from data.json (base project), loaded once
+async function loadFeedBase(){
+  if (feedBase || !FEED.baseProject) return feedBase;
+  try {
+    const j = await loadDataJson(); if (!j) throw new Error('no data.json');
+    const p = FEED.baseProject === '@forumBase' ? j.forumBase : (j.projects || []).find(x => x.id === FEED.baseProject);
+    feedBase = p ? {nodes:p.nodes || [], links:p.links || [], name:p.name || ''} : {nodes:[], links:[], name:''};
+  } catch(e){ console.warn('feed base', e); }
+  return feedBase;
+}
+function feedToGraph(feed, baseData){
+  const T = TH, secName = k => TH('sec_' + k);
+  const nodes = {}, links = {}, now = Date.now();
+  const B = baseData || {nodes:[], links:[]};
+  // --- base project (researched network) ---
+  const keepIds = new Set();
+  B.nodes.forEach(n => { if (!TYPES[n.type]) return; if (n.type === 'person' && !FEED.basePersons) return; keepIds.add(n.id); });
+  const bid = id => 'b_' + String(id).replace(/[^A-Za-z0-9_\-]/g, '');
+  const baseOrg = {};   // base id -> node copy
+  B.nodes.forEach(n => { if (!keepIds.has(n.id)) return; const c = Object.assign({}, n); delete c.id; nodes[bid(n.id)] = c; if (n.type === 'org') baseOrg[n.id] = c; });
+  B.links.forEach(l => { if (keepIds.has(l.s) && keepIds.has(l.t)) { const c = Object.assign({}, l); delete c.id; c.s = bid(l.s); c.t = bid(l.t); links[bid(l.id || (l.s + '_' + l.t))] = c; } });
+  // name index for matching survey answers to base orgs (full name, parts split by / · |, with/without (…), name_en)
+  const idx = {}, amb = new Set();
+  const addKey = (k, id) => { if (!k || k.length < 3) return; if (idx[k] && idx[k] !== id) amb.add(k); else idx[k] = id; };
+  Object.entries(baseOrg).forEach(([id, n]) => {
+    [n.name, n.name_en].filter(Boolean).forEach(full => {
+      const parts = [full].concat(String(full).split(/\s*[\/·|]\s*/));
+      parts.forEach(pt => {
+        addKey(fKey(pt), id);
+        addKey(fKey(String(pt).replace(/\([^)]*\)/g, '')), id);
+        (String(pt).match(/\(([^)]*)\)/g) || []).forEach(m => addKey(fKey(m), id));
+      });
+    });
+  });
+  amb.forEach(k => delete idx[k]);
+  // --- survey ---
+  const org = {};           // key -> {name, otype, sectors[], resp:0, by:Set, kw:Set, base:id|null}
+  const touch = name => {
+    let k = fKey(name); if (!k) return null;
+    const b = idx[k] || idx[fKey(String(name).replace(/\([^)]*\)/g, ''))] || null;
+    if (b) k = '#' + b;
+    if (!org[k]) org[k] = {name, otype:'', sectors:[], resp:0, by:new Set(), kw:new Set(), base:b};
+    return k;
+  };
+  const pairs = {};         // kind|a|b -> {kind, a, b, issues:Set, n}
+  const addPair = (kind, a, b, issue) => {
+    if (!a || !b || a === b) return;
+    const [x, y] = kind === 'work' ? [a, b].sort() : [a, b];
+    const id = kind + '|' + x + '|' + y; const p = pairs[id] || (pairs[id] = {kind, a:x, b:y, issues:new Set(), n:0});
+    p.n++; if (issue) p.issues.add(issue);
+  };
+  const persons = [];
+  (feed.responses || []).forEach(r => {
+    const me = touch(r.org); if (!me) return;
+    const o = org[me]; o.resp++;
+    if (r.otype && !o.otype) o.otype = r.otype;
+    (r.sectors || []).forEach(s => { if (SECK.includes(s) && !o.sectors.includes(s)) o.sectors.push(s); });
+    (r.partners || []).forEach(p => { const k = touch(p.org); if (!k) return; org[k].by.add(r.org); kwSectors(p.issue).forEach(s => org[k].kw.add(s)); addPair('work', me, k, p.issue); });
+    (r.future || []).forEach(p => { const k = touch(p.org); if (!k) return; org[k].by.add(r.org); addPair('wish', me, k, p.issue); });
+    (r.data || []).forEach(d => { const k = touch(d.from); if (!k) return; org[k].by.add(r.org); kwSectors(d.what).forEach(s => org[k].kw.add(s)); addPair('dataneed', me, k, d.what); });
+    if (r.name) persons.push({name:r.name, org:me});
+  });
+  const oid = k => org[k] && org[k].base ? bid(org[k].base) : 'fo_' + fHash(k);
+  const usedSec = new Set();
+  Object.keys(org).forEach(k => {
+    const o = org[k];
+    const secs = o.sectors.length ? o.sectors.concat([...o.kw].filter(s => !o.sectors.includes(s))) : [...o.kw];
+    if (o.resp) o.sectors.forEach(s => usedSec.add(s));
+    const role = o.resp ? T('fd_respondent', o.resp) + (o.by.size ? ' · ' + T('fd_mentioned', [...o.by].join(', ')) : '')
+                        : T('fd_mentioned', [...o.by].join(', '));
+    if (o.base){
+      const bn = nodes[bid(o.base)];
+      bn.role = [bn.role, role].filter(Boolean).join(' · ');
+      bn.sectors = (bn.sectors || []).concat(secs.filter(s => !(bn.sectors || []).includes(s)));
+      if (!bn.otype && o.otype) bn.otype = o.otype;
+      if (o.resp) bn.status = 'confirmed_org';
+      bn.evidence = [bn.evidence, 'แบบสอบถามน่านฟอรั่ม'].filter(Boolean).join('; ');
+    } else nodes[oid(k)] = {name:o.name, name_en:'', type:'org', role, sectors:secs, otype:o.otype,
+      status:o.resp ? 'confirmed_org' : '', evidence:'แบบสอบถามน่านฟอรั่ม', created:now};
+    if (o.resp) o.sectors.forEach(s => { links['fl_' + fHash('sec|' + k + '|' + s)] = {s:oid(k), t:'fs_' + s, w:3, label:T('fd_sec', secName(s)), status:'confirmed_org', created:now}; });
+  });
+  usedSec.forEach(s => { nodes['fs_' + s] = {name:T('fd_sec', secName(s)), name_en:EN('fd_sec', EN('sec_' + s)), type:'issue', sectors:[s], created:now}; });
+  Object.values(pairs).forEach(p => {
+    const iss = [...p.issues].join('; ');
+    const lab = (p.kind === 'work' ? T('fd_work') : p.kind === 'wish' ? T('fd_wishl') : T('fd_datal')) + (iss ? ': ' + iss : '');
+    links['fl_' + fHash(p.kind + '|' + p.a + '|' + p.b)] = {s:oid(p.a), t:oid(p.b), w:p.kind === 'work' ? Math.min(5, 2 + p.n) : 2, label:lab,
+      status:p.kind === 'work' ? 'confirmed_org' : p.kind, evidence:'แบบสอบถามน่านฟอรั่ม', created:now};
+  });
+  persons.forEach(p => {
+    const id = 'fp_' + fHash(fKey(p.name) + '|' + p.org);
+    nodes[id] = {name:p.name, name_en:'', type:'person', role:'', note:T('fd_resp'), status:'confirmed_org', created:now};
+    links['fl_' + fHash('per|' + id)] = {s:id, t:oid(p.org), w:3, label:T('fd_resp'), status:'confirmed_org', created:now};
+  });
+  return {nodes, links};
+}
+
+async function syncFeed(feed){
+  const pid = FEED.projectId, base = 'projects/' + pid;
+  let raw = {}; try { raw = JSON.parse(localStorage.getItem('nannetwork-v3') || '{}') || {}; } catch(e){}
+  const bd = await loadFeedBase();
+  const g = feedToGraph(feed, bd);
+  const proj = {name:FEED.name || TH('fd_proj'), name_en:EN('fd_proj'), desc:TH('fd_desc', feed.count || 0) + (bd && bd.name ? TH('fd_basedesc', bd.name) : ''), created:(raw[base] && raw[base].created) || 1764000000000};
+  const strip = o => { const c = Object.assign({}, o); delete c.created; delete c.a; delete c.id; return JSON.stringify(c); };
+  const ops = [];
+  if (!raw[base] || strip(raw[base]) !== strip(proj)) ops.push([base, proj]);
+  const put = (col, id, body) => {
+    const path = base + '/' + col + '/' + id, old = raw[path];
+    const doc = col === 'nodes' ? nodeBody(body) : linkBody(body);
+    if (old){ doc.created = old.created || doc.created; if (old.a != null) doc.a = old.a; }
+    if (!old || strip(old) !== strip(doc)) ops.push([path, doc]);
+  };
+  Object.entries(g.nodes).forEach(([id, b]) => put('nodes', id, b));
+  Object.entries(g.links).forEach(([id, b]) => put('links', id, b));
+  Object.keys(raw).forEach(k => {
+    const m = k.match(/^projects\/([^/]+)\/(nodes|links)\/((?:f[olsp]|b)_[A-Za-z0-9_\-]+)$/);
+    if (m && m[1] === pid && !(m[2] === 'nodes' ? g.nodes : g.links)[m[3]]) ops.push([k, null]);
+  });
+  if (!ops.length) return 0;
+  if (STORE.setMany) await STORE.setMany(ops);
+  else for (const [path, doc] of ops) await (doc == null ? STORE.del(path) : STORE.set(path, doc));
+  return ops.length;
+}
+
+function renderFeedChip(err){
+  const c = $('#feedChip'); if (!c) return;
+  c.style.display = '';
+  c.className = 'pill' + (err ? ' err' : '');
+  const t = feedLast ? new Date(feedLast).toLocaleTimeString(LANG === 'en' ? 'en-GB' : 'th-TH', {hour:'2-digit', minute:'2-digit', second:'2-digit'}) : '';
+  c.textContent = '📝 ' + T('fd_chip') + (feedCount >= 0 ? ' · ' + T('fd_n', feedCount) : '') + (t ? ' · ' + t : '');
+  c.title = err ? T('fd_err') : T('fd_title');
+}
+async function pollFeed(){
+  try {
+    const r = await fetch(FEED.url, {cache:'no-store'}); if (!r.ok) throw new Error('HTTP ' + r.status);
+    const feed = await r.json(); if (!feed || !Array.isArray(feed.responses)) throw new Error('bad feed');
+    feedFormUrl = FEED.formUrl || feed.formUrl || '';
+    const prev = feedCount; feedCount = feed.count != null ? feed.count : feed.responses.length;
+    await syncFeed(feed);
+    if (prev < 0 && (HASH0 === '#p-' + FEED.projectId || !HASH0) && S.pid !== FEED.projectId){ openProject(FEED.projectId); renderProjSel(FEED.projectId); }
+    feedLast = Date.now(); renderFeedChip(false);
+    if (prev >= 0 && feedCount > prev) toast(T('fd_new', feedCount - prev));
+  } catch(e){ console.warn('feed', e); renderFeedChip(true); }
+}
+function showQR(){
+  const url = feedFormUrl; if (!url) return;
+  $('#qrT').textContent = T('fd_title'); $('#qrS').textContent = T('fd_scan');
+  $('#qrA').href = url; $('#qrA').textContent = url; $('#qrX').textContent = T('fd_close');
+  const draw = () => { try { const q = qrcode(0, 'M'); q.addData(url); q.make(); $('#qrImg').innerHTML = q.createSvgTag({cellSize:8, margin:2, scalable:true}); } catch(e){ $('#qrImg').textContent = ''; } };
+  if (typeof qrcode === 'function') draw();
+  else { const s = document.createElement('script'); s.src = 'qrcode.min.js'; s.onload = draw; document.head.appendChild(s); }
+  $('#qrOv').style.display = 'flex';
+}
+function startFeed(){
+  if (!FEED || S.mode !== 'local') return;
+  $('#feedChip').onclick = showQR;
+  $('#qrX').onclick = () => { $('#qrOv').style.display = 'none'; };
+  $('#qrOv').onclick = e => { if (e.target.id === 'qrOv') $('#qrOv').style.display = 'none'; };
+  renderFeedChip(false);
+  pollFeed();
+  setInterval(pollFeed, Math.max(10, FEED.refreshSec) * 1000);
+}
+
+/* ---------- downloads ---------- */
+function fileBase(suffix){
+  const p = S.projects.find(x => x.id === S.pid);
+  // ASCII-only file names (some browsers fall back to "download" for Thai names)
+  const name = ((p && p.name_en) || (p && p.id) || 'project').replace(/[^A-Za-z0-9\-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 50) || 'project';
+  const d = new Date(), ds = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  return 'NanNetwork_' + name + (suffix ? '_' + suffix : '') + '_' + ds;
+}
+async function saveFile(name, blob){
+  if (S.mode === 'claude'){
+    let d = null;
+    try { d = await window.claude.use('downloads'); } catch(e){ d = null; }
+    if (!d){ toast(T('dlUnavail')); return; }
+    try { await d.save({filename:name, data:blob}); toast(T('dlSaved')); }
+    catch(e){ if (e && e.code === 'declined') return; toast(T('dlFail') + (e && e.code ? ' (' + e.code + ')' : '')); }
+    return;
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+function needData(){ if (!S.pid || !S.nodes.length){ toast(T('noProjData')); return false; } return true; }
+// Standalone SVG of the current diagram with title + legend (used by PNG, SVG and the report)
+function buildSvg(){
+  if (S.view === 'map' && MPROJ) mapZoomAdjust(1);
+  if (S.view === 'world' && WPROJ) worldZoomAdjust(1);
+  const node = $('#net').cloneNode(true);
+  if (S.view === 'map' && MPROJ) mapZoomAdjust();
+  if (S.view === 'world' && WPROJ) worldZoomAdjust();
+  node.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  let V = S.vb || [-600, -600, 1200, 1200];
+  if (S.view !== 'ring') V = [V[0] - V[2] * 0.22, V[1] - V[3] * 0.16, V[2] * 1.22, V[3] * 1.16]; // room for title + legend
+  const vb = -V[0], size = 2 * vb;
+  const X0 = V[0], Y0 = V[1];
+  node.setAttribute('viewBox', V.join(' '));
+  node.setAttribute('width', 1600); node.setAttribute('height', Math.round(1600 * V[3] / V[2]));
+  node.querySelectorAll('[style*="display: none"]').forEach(x => x.remove());
+  node.removeAttribute('class'); node.removeAttribute('style');
+  const g = node.querySelector('g'); g.removeAttribute('transform');
+  node.querySelectorAll('.hits,.temp,circle.ring-sel').forEach(x => x.remove());
+  node.querySelectorAll('g.node').forEach(x => x.style.opacity = 1);
+  node.querySelectorAll('path.link').forEach(p => { if (!p.getAttribute('stroke') || p.getAttribute('stroke') === '#b45309') p.setAttribute('stroke', '#7c6f5d'); p.setAttribute('fill', 'none'); p.setAttribute('stroke-linecap', 'round'); p.style.opacity = 0.5; });
+  node.querySelectorAll('text.halo').forEach(t => { t.setAttribute('paint-order', 'stroke'); t.setAttribute('stroke', '#fff'); t.setAttribute('stroke-width', '3.5'); t.setAttribute('stroke-linejoin', 'round'); });
+  const st = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+  st.textContent = 'text{font-family:"IBM Plex Sans Thai","Noto Sans Thai",Tahoma,sans-serif}';
+  node.insertBefore(st, node.firstChild);
+  const bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+  bg.setAttribute('x', X0); bg.setAttribute('y', Y0); bg.setAttribute('width', V[2]); bg.setAttribute('height', V[3]); bg.setAttribute('fill', '#fff');
+  node.insertBefore(bg, st.nextSibling);
+  // title & legend in the top-left corner
+  const k = V[2] / 1200, p = S.projects.find(x => x.id === S.pid);
+  const focusTxt = S.focus.size ? S.nodes.filter(n => S.focus.has(n.id)).map(dn).join(', ') : '';
+  let hdr = '<text x="' + (X0 + 24*k) + '" y="' + (Y0 + 40*k) + '" font-size="' + (24*k) + '" font-weight="700" fill="#2d2a26">' + esc(pn(p)) + '</text>' +
+    '<text x="' + (X0 + 24*k) + '" y="' + (Y0 + 64*k) + '" font-size="' + (13*k) + '" fill="#7a7268">Nan Network · ' + new Date().toLocaleDateString(LANG === 'en' ? 'en-GB' : 'th-TH') + (focusTxt ? ' · ' + esc(T('focusTitle')) + ': ' + esc(focusTxt) : '') + '</text>';
+  if (S.view !== 'ring'){
+    legendItems(S.nodes.filter(n => !S.vis || S.vis.has(n.id))).forEach((x,i) => { const y = Y0 + (92 + i*20)*k;
+      hdr += '<circle cx="' + (X0 + 31.5*k) + '" cy="' + (y - 4.5*k) + '" r="' + (6*k) + '" fill="' + x.c + '"/>' +
+        '<text x="' + (X0 + 44*k) + '" y="' + y + '" font-size="' + (12.5*k) + '" fill="#2d2a26">' + esc(x.t) + '</text>'; });
+  } else {
+  ORDER.forEach((t,i) => { const y = Y0 + (92 + i*22)*k;
+    hdr += '<circle cx="' + (X0 + 32*k) + '" cy="' + (y - 4*k) + '" r="' + (7*k) + '" fill="' + TYPES[t].fill + '" stroke="' + TYPES[t].stroke + '" stroke-width="' + (1.5*k) + '"/>' +
+      '<text x="' + (X0 + 46*k) + '" y="' + y + '" font-size="' + (13*k) + '" fill="#2d2a26">' + esc(T('leg_' + t)) + '</text>'; });
+  [1,3,5].forEach((w,i) => { const y = Y0 + (168 + i*18)*k;
+    hdr += '<line x1="' + (X0 + 24*k) + '" x2="' + (X0 + 62*k) + '" y1="' + (y - 4*k) + '" y2="' + (y - 4*k) + '" stroke="#7c6f5d" stroke-width="' + WW[w] + '" stroke-linecap="round"/>' +
+      '<text x="' + (X0 + 70*k) + '" y="' + y + '" font-size="' + (12*k) + '" fill="#7a7268">' + w + ' · ' + esc(wl(w)) + '</text>'; });
+  }
+  const hg = document.createElementNS('http://www.w3.org/2000/svg', 'g'); hg.innerHTML = hdr; node.appendChild(hg);
+  return new XMLSerializer().serializeToString(node);
+}
+function exportSvg(){ if (!needData()) return; saveFile(fileBase('diagram') + '.svg', new Blob([buildSvg()], {type:'image/svg+xml'})); }
+function exportPng(){
+  if (!needData()) return;
+  const img = new Image(), px = 2400, V0 = S.vb || [0, 0, 1, 1], V = S.view !== 'ring' ? [0, 0, V0[2] * 1.22, V0[3] * 1.16] : V0, py = Math.round(px * V[3] / V[2]);
+  img.onload = () => {
+    const c = document.createElement('canvas'); c.width = px; c.height = py;
+    const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, px, py); ctx.drawImage(img, 0, 0, px, py);
+    c.toBlob(b => saveFile(fileBase('diagram') + '.png', b), 'image/png');
+  };
+  img.onerror = () => toast(T('dlFail'));
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(buildSvg());
+}
+
+let xlsxP = null;
+function loadXlsx(){
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  if (!xlsxP) xlsxP = loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js').then(() => window.XLSX).catch(e => { xlsxP = null; throw e; });
+  return xlsxP;
+}
+const r3 = v => Math.round(v * 1000) / 1000;
+const listW = arr => arr.map(x => dn(x.n) + ' (' + x.w + ')').join('; ');
+async function exportXlsx(){
+  if (!needData()) return;
+  toast(T('dlPrep'));
+  let X;
+  try { X = await loadXlsx(); } catch(e){ toast(T('xlsxFail')); return; }
+  const A = analysis(), p = S.projects.find(x => x.id === S.pid) || {};
+  const wb = X.utils.book_new();
+  const add = (name, rows, widths) => { const ws = X.utils.aoa_to_sheet(rows); if (widths) ws['!cols'] = widths.map(w => ({wch:w})); X.utils.book_append_sheet(wb, ws, name.slice(0, 31)); return ws; };
+  const rank = {}; S.nodes.slice().sort((a,b) => (M.str[b.id]||0) - (M.str[a.id]||0)).forEach((n,i) => rank[n.id] = i + 1);
+  // 1 Summary
+  add(T('x_summary'), [
+    [T('x_item'), T('x_value')],
+    [T('x_project'), pn(p)], [T('x_desc'), p.desc || ''], [T('x_date'), new Date().toLocaleString(LANG === 'en' ? 'en-GB' : 'th-TH')],
+    [T('x_nIssue'), A.cnt('issue')], [T('x_nOrg'), A.cnt('org')], [T('x_nPerson'), A.cnt('person')], [T('x_nLink'), A.E],
+    [T('x_dens'), r3(A.dens)], [T('x_avgDeg'), r3(A.avgDeg)], [T('x_avgW'), r3(A.avgW)], [T('x_comp'), A.comp], [T('x_iso'), A.iso.length]
+  ].concat([1,2,3,4,5].map(w => [T('x_wcount', w, wl(w)), A.wdist[w-1]]))
+   .concat([[], [T('r_glossary')], [T('g_str')], [T('g_btw')], [T('g_clo')], [T('g_dens')]]), [42, 60]);
+  // 2 Nodes
+  const nodesSorted = S.nodes.slice().sort((a,b) => ORDER.indexOf(a.type) - ORDER.indexOf(b.type) || rank[a.id] - rank[b.id]);
+  add(T('x_nodes'), [[T('x_id'), T('x_type'), T('x_nameTh'), T('x_nameEn'), T('x_sectors'), T('x_otype'), T('x_level'), T('x_area'), T('x_roleTh'), T('x_roleEn'), T('x_note'), T('x_status'), T('x_evid'), T('x_deg'), T('x_str'), T('x_wavg'), T('x_btw'), T('x_clo'), T('x_rank')]]
+    .concat(nodesSorted.map(n => [n.id, tl(n.type), n.name || '', n.name_en || '', effSectors(n).map(secName).join('; '), n.type === 'org' ? otName(n.otype) : '', n.level || '', n.area || '',
+      n.role || '', n.role_en || '', n.note || '', n.status ? stName(n.status) : '', n.evidence || '', M.deg[n.id]||0, M.str[n.id]||0,
+      M.deg[n.id] ? r3(M.str[n.id] / M.deg[n.id]) : 0, r3(M.bc[n.id]||0), r3(M.cl[n.id]||0), rank[n.id]])),
+    [12, 12, 30, 30, 26, 18, 12, 18, 40, 40, 24, 16, 14, 10, 12, 12, 12, 12, 10]);
+  if (A.hasSec) add(T('x_clusters'), [[T('c_sector'), T('x_nOrg'), T('x_nPerson'), T('c_int'), T('c_cross'), T('x_members')]]
+    .concat(A.clusters.map(c => [secName(c.s.k), c.orgs.length, c.ppl.length, c.inn, c.cross, c.orgs.concat(c.ppl).map(dn).join('; ')])), [22, 12, 12, 12, 12, 90]);
+  // 3 Links
+  const linksSorted = A.links.slice().sort((a,b) => W(b) - W(a));
+  add(T('x_links'), [[T('x_id'), T('x_from'), T('x_fromType'), T('x_to'), T('x_toType'), T('x_w'), T('x_wl'), T('x_rel'), T('x_status'), T('x_evid')]]
+    .concat(linksSorted.map(l => { const a = nodeById(l.s), b = nodeById(l.t); return [l.id, dn(a), tl(a.type), dn(b), tl(b.type), W(l), wl(W(l)), l.label || '', l.status ? stName(l.status) : '', l.evidence || '']; })),
+    [12, 30, 12, 30, 12, 10, 14, 40, 16, 16]);
+  // 4 Org roles
+  const orgs = S.nodes.filter(n => n.type === 'org').sort((a,b) => (M.str[b.id]||0) - (M.str[a.id]||0));
+  add(T('x_roles'), [[T('x_org'), T('x_role'), T('x_issues'), T('x_people'), T('x_nI'), T('x_nP'), T('x_str')]]
+    .concat(orgs.map(o => { const is = A.nbW(o.id, 'issue'), ps = A.nbW(o.id, 'person'); return [dn(o), dr(o), listW(is), listW(ps), is.length, ps.length, M.str[o.id]||0]; })),
+    [30, 50, 45, 45, 10, 10, 10]);
+  // 5 Issue coverage
+  add(T('x_cov'), [[T('c_issue'), T('x_nOrg'), T('x_pDirect'), T('x_str'), T('x_wavg'), T('x_orgList'), T('x_flag')]]
+    .concat(A.cov.map(c => [dn(c.n), c.orgs.length, c.ppl, c.s, r3(c.avg), listW(c.orgs), (c.s === A.minS && A.cov.length > 1) ? T('x_weak') : ''])),
+    [28, 14, 22, 14, 14, 60, 18]);
+  // 6–7 Matrices
+  const wOf = (a, b) => { const l = A.links.find(x => (x.s === a && x.t === b) || (x.s === b && x.t === a)); return l ? W(l) : ''; };
+  const issues = S.nodes.filter(n => n.type === 'issue').sort((a,b) => (a.created||0) - (b.created||0));
+  const people = S.nodes.filter(n => n.type === 'person').sort((a,b) => (M.str[b.id]||0) - (M.str[a.id]||0));
+  const matrix = (rows, cols) => [[T('x_matrixNote')].concat(cols.map(dn)).concat([T('x_total')])]
+    .concat(rows.map(r => { const vals = cols.map(c => wOf(r.id, c.id)); return [dn(r)].concat(vals).concat([vals.reduce((s,v) => s + (+v||0), 0)]); }));
+  add(T('x_mIO'), matrix(orgs, issues), [34].concat(issues.map(() => 14)).concat([10]));
+  if (people.length && orgs.length) add(T('x_mOP'), matrix(people, orgs), [30].concat(orgs.map(() => 12)).concat([10]));
+  // 8 Centrality ranking
+  const tops = [['Strength', M.str, v => v], ['Betweenness', M.bc, r3], ['Closeness', M.cl, r3]];
+  const ranked = tops.map(([, src]) => S.nodes.slice().sort((a,b) => (src[b.id]||0) - (src[a.id]||0)));
+  const cent = [[T('x_rank')].concat(...tops.map(([lbl]) => [lbl + ' · ' + T('x_nameTh').replace(/ \(.*\)/, ''), T('x_type'), lbl]))];
+  for (let i = 0; i < S.nodes.length; i++) cent.push([i + 1].concat(...ranked.map((arr, k) => { const n = arr[i]; return [dn(n), tl(n.type), tops[k][2](tops[k][1][n.id]||0)]; })));
+  add(T('x_cent'), cent, [8, 28, 12, 10, 28, 12, 12, 28, 12, 12]);
+  // 9 Bridges
+  add(T('x_bridge'), [[T('x_kind'), T('x_nameTh').replace(/ \(.*\)/, ''), T('x_count'), T('x_list')]]
+    .concat(A.bridgeO.map(x => [T('x_bOrg'), dn(x.n), x.list.length, listW(x.list)]))
+    .concat(A.bridgeP.map(x => [T('x_bP'), dn(x.n), x.list.length, listW(x.list)])), [28, 30, 10, 70]);
+  const buf = X.write(wb, {type:'array', bookType:'xlsx'});
+  saveFile(fileBase('analysis') + '.xlsx', new Blob([buf], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+}
+
+function exportReport(){
+  if (!needData()) return;
+  const A = analysis(), p = S.projects.find(x => x.id === S.pid) || {};
+  const date = new Date().toLocaleString(LANG === 'en' ? 'en-GB' : 'th-TH');
+  const tbl = (head, rows, cls) => '<table' + (cls ? ' class="' + cls + '"' : '') + '><thead><tr>' + head.map(h => '<th>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' + rows.map(r => '<tr>' + r.map(c => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
+  const topTbl = (src, fmt) => tbl(['#', T('x_nameTh').replace(/ \(.*\)/, ''), T('x_type'), T('x_value')], A.top(src, 10).map((x,i) => [i+1, dn(x.n), tl(x.n.type), fmt(x.v)]));
+  const orgs = S.nodes.filter(n => n.type === 'org').sort((a,b) => (M.str[b.id]||0) - (M.str[a.id]||0));
+  const kp = [[A.cnt('issue'), T('types_issue')], [A.cnt('org'), T('types_org')], [A.cnt('person'), T('types_person')], [A.E, T('k_links')], [(A.dens*100).toFixed(1) + '%', T('k_dens')], [A.avgDeg.toFixed(1), T('k_avg')], [A.avgW.toFixed(1), T('k_avgw')], [A.comp, T('k_comp')], [A.iso.length, T('k_iso')]];
+  const html = '<!DOCTYPE html><html lang="' + LANG + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<title>' + esc(T('r_title') + ' · ' + pn(p)) + '</title>' +
+    '<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">' +
+    '<style>body{font-family:"IBM Plex Sans Thai",Tahoma,sans-serif;color:#2d2a26;max-width:980px;margin:24px auto;padding:0 20px;font-size:14px;line-height:1.5}' +
+    'h1{font-size:26px;margin:0}h2{font-size:18px;margin:28px 0 8px;border-bottom:2px solid #b45309;padding-bottom:4px;break-after:avoid}.muted{color:#7a7268}' +
+    '.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}.kpi{border:1px solid #e7e1d8;border-radius:10px;padding:8px 10px}.kpi b{display:block;font-size:22px}.kpi span{font-size:12px;color:#7a7268}' +
+    'table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}th,td{border-bottom:1px solid #eee5d8;padding:5px 6px;text-align:left;vertical-align:top}th{background:#faf6ef}' +
+    '.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}.diagram svg{width:100%;height:auto;border:1px solid #e7e1d8;border-radius:12px}' +
+    '.btn{position:fixed;right:18px;top:18px;background:#b45309;color:#fff;border:0;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}' +
+    'ul{margin:4px 0;padding-left:20px}@media print{.btn{display:none}body{margin:0}h2{break-after:avoid}table,tr{break-inside:avoid}.diagram{break-inside:avoid}}@media(max-width:700px){.two{grid-template-columns:1fr}}</style></head><body>' +
+    '<button class="btn" onclick="window.print()">' + esc(T('r_print')) + '</button>' +
+    '<h1>' + esc(T('r_title')) + ': ' + esc(pn(p)) + '</h1><p class="muted">' + esc(p.desc || '') + '<br>' + esc(T('r_gen', date)) + '</p>' +
+    '<h2>' + esc(T('r_overview')) + '</h2><div class="kpis">' + kp.map(k => '<div class="kpi"><b>' + esc(k[0]) + '</b><span>' + esc(k[1]) + '</span></div>').join('') + '</div>' +
+    '<h2>' + esc(T('r_diagram')) + '</h2><div class="diagram">' + buildSvg().replace(/ width="1600" height="1600"/, '') + '</div>' +
+    (A.hasSec ? '<h2>' + esc(T('a_clusters')) + '</h2>' + tbl([T('c_sector'), T('x_nOrg'), T('x_nPerson'), T('c_int'), T('c_cross')], A.clusters.map(c => [secName(c.s.k), c.orgs.length, c.ppl.length, c.inn, c.cross])) +
+      (A.multi.length ? '<h2>' + esc(T('a_multi')) + '</h2>' + tbl([T('x_org'), T('x_sectors'), T('x_otype')], A.multi.map(n => [dn(n), effSectors(n).map(secName).join(', '), otName(n.otype)])) : '') : '') +
+    '<h2>' + esc(T('a_wdist')) + '</h2>' + tbl([T('x_w'), T('x_wl'), T('x_count')], A.wdist.map((c,i) => [i+1, wl(i+1), c])) +
+    '<h2>' + esc(T('a_str')) + ' · ' + esc(T('r_top')) + '</h2>' + topTbl(M.str, v => v) +
+    '<div class="two"><div><h2>' + esc(T('a_btw')) + '</h2>' + topTbl(M.bc, v => v.toFixed(3)) + '</div><div><h2>' + esc(T('a_clo')) + '</h2>' + topTbl(M.cl, v => v.toFixed(3)) + '</div></div>' +
+    (A.cov.length ? '<h2>' + esc(T('a_cov')) + '</h2>' + tbl([T('c_issue'), T('x_nOrg'), T('x_pDirect'), T('x_str'), T('x_orgList'), T('x_flag')], A.cov.map(c => [dn(c.n), c.orgs.length, c.ppl, c.s, listW(c.orgs), (c.s === A.minS && A.cov.length > 1) ? T('x_weak') : ''])) : '') +
+    (orgs.length ? '<h2>' + esc(T('x_roles')) + '</h2>' + tbl([T('x_org'), T('x_role'), T('x_issues'), T('x_people')], orgs.map(o => [dn(o), dr(o), listW(A.nbW(o.id, 'issue')), listW(A.nbW(o.id, 'person'))])) : '') +
+    ((A.bridgeO.length || A.bridgeP.length) ? '<h2>' + esc(T('x_bridge')) + '</h2>' + tbl([T('x_kind'), T('x_nameTh').replace(/ \(.*\)/, ''), T('x_list')], A.bridgeO.map(x => [T('x_bOrg'), dn(x.n), listW(x.list)]).concat(A.bridgeP.map(x => [T('x_bP'), dn(x.n), listW(x.list)]))) : '') +
+    (A.iso.length ? '<h2>' + esc(T('a_iso', A.iso.length)) + '</h2><p>' + A.iso.map(n => esc(dn(n)) + ' (' + esc(tl(n.type)) + ')').join(', ') + '</p>' : '') +
+    '<h2>' + esc(T('r_allLinks')) + '</h2>' + tbl([T('x_from'), T('x_to'), T('x_w'), T('x_rel')], A.links.slice().sort((a,b) => W(b) - W(a)).map(l => [dn(nodeById(l.s)), dn(nodeById(l.t)), W(l) + ' · ' + wl(W(l)), l.label || ''])) +
+    '<h2>' + esc(T('r_glossary')) + '</h2><ul><li>' + esc(T('g_str')) + '</li><li>' + esc(T('g_btw')) + '</li><li>' + esc(T('g_clo')) + '</li><li>' + esc(T('g_dens')) + '</li></ul>' +
+    '</body></html>';
+  saveFile(fileBase('report') + '.html', new Blob([html], {type:'text/html'}));
+}
+
+/* ---------- UI bindings ---------- */
+function bindUI(){
+  document.querySelectorAll('.lang button').forEach(b => b.onclick = () => setLang(b.dataset.lang));
+  document.querySelectorAll('#addTypes button').forEach(b => b.onclick = () => {
+    S.addType = b.dataset.type;
+    document.querySelectorAll('#addTypes button').forEach(x => x.classList.toggle('sel', x === b));
+    $('#addName').placeholder = T('ph_' + S.addType); $('#addName').focus();
+  });
+  $('#addBtn').onclick = addNode;
+  $('#addName').addEventListener('keydown', e => { if (e.key === 'Enter') addNode(); });
+  $('#toolSelect').onclick = () => setTool('select');
+  $('#toolConnect').onclick = () => setTool(S.tool === 'connect' ? 'select' : 'connect');
+  $('#search').oninput = e => { S.search = e.target.value; applyHighlight(); renderSearchRes(); };
+  $('#search').onkeydown = e => {
+    const items = [...document.querySelectorAll('#searchRes .it')]; if (!items.length) return;
+    let i = items.findIndex(x => x.classList.contains('on'));
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); i = e.key === 'ArrowDown' ? Math.min(items.length - 1, i + 1) : Math.max(0, i - 1); items.forEach((x, j) => x.classList.toggle('on', j === i)); }
+    else if (e.key === 'Enter'){ e.preventDefault(); pickSearch((items[i] || items[0]).dataset.id); }
+    else if (e.key === 'Escape'){ $('#searchRes').style.display = 'none'; }
+  };
+  $('#search').onfocus = () => renderSearchRes();
+  $('#search').onblur = () => setTimeout(() => { $('#searchRes').style.display = 'none'; }, 200);
+  $('#minW').oninput = e => { S.minW = +e.target.value; $('#minWv').textContent = S.minW; renderGraph(); };
+  $('#sizeBy').onchange = e => { S.sizeBy = e.target.value; renderGraph(); };
+  $('#autoLayout').onclick = async () => {
+    const fixed = S.nodes.filter(n => typeof n.a === 'number');
+    if (!fixed.length){ toast(T('autoAlready')); return; }
+    for (const n of fixed) await saveNode(Object.assign({}, n, {a:null}));
+    toast(T('autoDone'));
+  };
+  $('#focusClear').onclick = () => setFocus([]);
+  document.querySelectorAll('#viewSw button').forEach(b => b.onclick = () => setView(b.dataset.view));
+  $('#clusterSel').onchange = e => { S.secFilter = e.target.value; try { localStorage.setItem('nannetwork-v3-sec', S.secFilter); } catch(_){}
+    CKEY = ''; if (S.view !== 'cluster') setView('cluster'); else { curVB = null; zoomFit(true); renderGraph(); } };
+  $('#clusterSel').onclick = () => { if (S.view !== 'cluster') setView('cluster'); };
+  $('#colorMode').value = S.colorMode;
+  $('#colorMode').onchange = e => { S.colorMode = e.target.value; try { localStorage.setItem('nannetwork-v3-color', S.colorMode); } catch(_){} renderGraph(); };
+  $('#invBtn').onclick = () => { S.invOnly = !S.invOnly; CKEY = ''; MKEY = ''; applyNodeFilter(); renderAll(); };
+  $('#invPplBtn').onclick = () => { S.showInvitees = !S.showInvitees; CKEY = ''; MKEY = ''; applyNodeFilter(); renderAll(); };
+  $('#lblMode').onchange = e => { S.lblMode = e.target.value; renderGraph(); };
+  $('#zIn').onclick = () => zoomBy(1.3); $('#zOut').onclick = () => zoomBy(1/1.3); $('#zFit').onclick = () => zoomFit();
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+  $('#projSel').onchange = e => { const id = e.target.value; if (S.projects.some(p => p.id === id)) openProject(id); };
+  $('#projNew').onclick = () => projDialog(null);
+  $('#projEdit').onclick = () => { const p = S.projects.find(x => x.id === S.pid); if (p) projDialog(p); };
+  $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+  $('#expJson').onclick = exportJson;
+  $('#dlXlsx').onclick = exportXlsx; $('#dlReport').onclick = exportReport; $('#dlPng').onclick = exportPng; $('#dlSvg').onclick = exportSvg;
+  $('#impJson').onclick = () => $('#impFile').click();
+  $('#impFile').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try { await importData(JSON.parse(await f.text())); } catch(err){ toast(T('readFail')); }
+    e.target.value = '';
+  };
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape'){
+      if ($('#modal').style.display === 'flex'){ closeModal(); return; }
+      if (S.connectFrom){ S.connectFrom = null; tempLine.style('display','none'); updateBanner(); renderGraph(); }
+      else if (S.tool === 'connect') setTool('select');
+      else if (S.sel) select(null);
+    }
+  });
+  $('aside.right').addEventListener('focusout', () => setTimeout(() => { if (S.panelDirty && !panelBusy()) renderPanels(true); }, 120));
+  window.addEventListener('hashchange', () => { const h = location.hash.replace(/^#p-/, ''); if (h && h !== S.pid && S.projects.some(p => p.id === h)){ renderProjSel(h); openProject(h); } });
+}
+
+init();
+})();
+</script>
+</body>
+</html>
