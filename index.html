@@ -272,6 +272,7 @@ footer{display:none}
     <select id="projSel" data-ta="projSel"></select>
     <button class="btn sm" id="projNew" data-t="projNew"></button>
     <button class="btn sm" id="projEdit" data-t="projEdit"></button>
+    <button class="btn sm" id="lockBtn" style="display:none"></button>
   </div>
   <div class="spacer"></div>
   <div class="lang" role="group" aria-label="Language"><button data-lang="th">ไทย</button><button data-lang="en">EN</button></div>
@@ -422,6 +423,9 @@ const I18N = {
   w1:['น้อย','Low'], w2:['ค่อนข้างน้อย','Fairly low'], w3:['ปานกลาง','Medium'], w4:['สำคัญ','High'], w5:['สำคัญมาก','Very high'],
   dataTitle:['ข้อมูล (สำรอง/ย้ายระบบ)','Data (backup / transfer)'], expJson:['ส่งออก JSON','Export JSON'], impJson:['นำเข้า JSON','Import JSON'],
   zIn:['ซูมเข้า','Zoom in'], zOut:['ซูมออก','Zoom out'], zFit:['พอดีจอ','Fit'],
+  lk_unlockBtn:['🔒 แก้ไข','🔒 Edit'], lk_lockBtn:['🔓 ล็อก','🔓 Lock'], lk_unlockTT:['ใส่รหัสผ่านเพื่อเพิ่มโปรเจค/แก้ไขข้อมูล','Enter the password to add projects / edit'], lk_lockTT:['ล็อกการแก้ไขในเบราว์เซอร์นี้','Lock editing in this browser'],
+  lk_title:['เข้าสู่โหมดแก้ไข','Unlock editing'], lk_hint:['ใส่รหัสผ่านเพื่อเพิ่มโปรเจค แก้ไขข้อมูล ตรวจสอบ/รวมหน่วยงาน หรือบันทึก snapshot (จำไว้ในเบราว์เซอร์นี้จนกว่าจะกด 🔓 ล็อก)','Enter the password to add projects, edit, review/merge or save snapshots (remembered in this browser until you lock it)'],
+  lk_ph:['รหัสผ่าน','Password'], lk_go:['ปลดล็อก','Unlock'], lk_bad:['รหัสผ่านไม่ถูกต้อง','Wrong password'], lk_ok:['เข้าสู่โหมดแก้ไขแล้ว','Editing unlocked'], lk_locked:['ล็อกการแก้ไขแล้ว','Editing locked'], lk_https:['ต้องเปิดผ่าน https','Needs https'],
   presBtn:['🖥 นำเสนอ','🖥 Present'], presTT:['โหมดนำเสนอวันงาน: เต็มจอ สลับมุมมองทุก 30 วินาที แสดง QR และหน่วยงานที่เพิ่งตอบ (Esc เพื่อออก)','Event mode: full screen, rotates views every 30 s, shows the QR and newly answering organisations (Esc to exit)'],
   pr_resp:['คำตอบ · {0} หน่วยงานในแผนภาพ','responses · {0} organisations shown'], pr_orgs:['หน่วยงานในแผนภาพ','organisations shown'], pr_scan:['สแกนเพื่อร่วมตอบแบบสอบถาม','Scan to answer the survey'],
   fd_newFrom:['มีคำตอบใหม่จาก {0}','New response from {0}'],
@@ -616,8 +620,30 @@ function localStore(){
 }
 
 let wq = Promise.resolve();
+// editing lock for the public site (local mode): a password unlocks editing in this browser.
+// Note: this only keeps casual visitors from changing things — the page is static, so it is not real security.
+const EDIT_HASH = '5b35b37b76e6ec36fe60ff7c723b35ea67ad39b36e12504947c663e70fc212cc', LOCK_KEY = 'nannetwork-v3-unlock';
+const isUnlocked = () => { try { return localStorage.getItem(LOCK_KEY) === EDIT_HASH.slice(0, 24); } catch(e){ return false; } };
+async function sha256(t){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+function unlockDialog(){
+  if (S.mode !== 'local' || S.canWrite) return;
+  modal('<h3>' + esc(T('lk_title')) + '</h3><p class="muted" style="font-size:13px">' + esc(T('lk_hint')) + '</p>' +
+    '<input type="password" id="lkPw" autocomplete="current-password" placeholder="' + esc(T('lk_ph')) + '">' +
+    '<div class="row"><button class="btn primary" id="lkGo">' + esc(T('lk_go')) + '</button><button class="btn" id="lkX">' + esc(T('close')) + '</button></div>');
+  $('#lkX').onclick = closeModal;
+  const go = async () => {
+    let h = ''; try { h = await sha256($('#lkPw').value); } catch(e){ toast(T('lk_https')); return; }
+    if (h !== EDIT_HASH){ toast(T('lk_bad')); $('#lkPw').select(); return; }
+    try { localStorage.setItem(LOCK_KEY, EDIT_HASH.slice(0, 24)); } catch(e){}
+    closeModal(); S.canWrite = true; applyPerms(); renderAll(); renderPanels(true); toast(T('lk_ok'));
+  };
+  $('#lkGo').onclick = go;
+  $('#lkPw').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+  setTimeout(() => $('#lkPw').focus(), 30);
+}
+function lockEditing(){ try { localStorage.removeItem(LOCK_KEY); } catch(e){} S.canWrite = false; S.editOpen = false; applyPerms(); renderAll(); renderPanels(true); toast(T('lk_locked')); }
 function write(fn){
-  if (!S.canWrite){ toast(T('ro')); return Promise.resolve(); }
+  if (!S.canWrite){ if (S.mode === 'local') unlockDialog(); else toast(T('ro')); return Promise.resolve(); }
   wq = wq.then(fn).catch(onWriteErr);
   return wq;
 }
@@ -687,10 +713,10 @@ async function init(){
   } else if (window.NAN_FIREBASE_CONFIG && window.NAN_FIREBASE_CONFIG.apiKey){
     S.mode = 'firebase'; S.canWrite = false; setStatus(T('st_loading'), 'off');
     try { STORE = await initFirebase(); }
-    catch(e){ console.error(e); S.mode='local'; S.canWrite = true; STORE = localStore(); toast(T('fbFail')); }
+    catch(e){ console.error(e); S.mode='local'; S.canWrite = isUnlocked(); STORE = localStore(); toast(T('fbFail')); }
   } else {
-    S.mode = 'local'; STORE = localStore();
-    if (STORE.isEmpty()) await importFromUrl('data.json', true);
+    S.mode = 'local'; STORE = localStore(); S.canWrite = isUnlocked();
+    if (STORE.isEmpty()) await importFromUrl('data.json', true, true);
     else await refreshSeed();
     startFeed();
   }
@@ -735,6 +761,7 @@ function applyPerms(){
   $('#projNew').style.display = S.canWrite ? '' : 'none';
   $('#projEdit').style.display = S.canWrite ? '' : 'none';
   const sf = $('#seedFb'); if (sf) sf.style.display = S.canWrite && S.mode === 'firebase' ? '' : 'none';
+  const lb = $('#lockBtn'); if (lb){ lb.style.display = S.mode === 'local' ? '' : 'none'; lb.textContent = S.canWrite ? T('lk_lockBtn') : T('lk_unlockBtn'); lb.title = S.canWrite ? T('lk_lockTT') : T('lk_unlockTT'); }
   if (!S.canWrite && S.tool === 'connect') setTool('select');
   setStatus(T('st_' + S.mode) + (S.canWrite ? '' : T('st_ro')), S.mode === 'local' ? 'warn' : (S.canWrite ? '' : 'off'));
   $('#status').title = S.mode === 'local' ? T('st_localTip') : '';
@@ -1274,7 +1301,7 @@ function renderCluster(noSim){
   applyHighlight();
 }
 function renderClusterKey(shown){
-  const wasOpen = $('#keyCluster details') ? $('#keyCluster details').open : window.innerWidth > 700;
+  const wasOpen = $('#keyCluster details') ? $('#keyCluster details').open : false;
   $('#keyCluster').innerHTML = '<details' + (wasOpen ? ' open' : '') + '><summary><b>' + esc(S.colorMode === 'group' ? T('ck_titleG') : T('ck_title')) + '</b></summary>' +
     legendItems(shown).map(x => '<span class="it"><i class="sq" style="background:' + x.c + '"></i>' + esc(x.t) + '</span>').join('') +
     '<br><span class="it"><i class="ln"></i>' + esc(T('ck_solid')) + '</span><span class="it"><i class="ln d"></i>' + esc(T('ck_dash')) + '</span>' +
@@ -1462,7 +1489,7 @@ function mapZoomAdjust(kk){
     .attr('transform', f => { const p = MPROJ([f.properties.lon, f.properties.lat]); return 'translate(' + p[0] + ',' + p[1] + ') scale(' + (1 / k) + ')'; });
 }
 function renderMapKey(shown){
-  const wasOpen = $('#keyMap details') ? $('#keyMap details').open : window.innerWidth > 700;
+  const wasOpen = $('#keyMap details') ? $('#keyMap details').open : false;
   $('#keyMap').innerHTML = '<details' + (wasOpen ? ' open' : '') + '><summary><b>' + esc(S.colorMode === 'group' ? T('ck_titleG').split('·')[0] : T('ck_title').split('·')[0]) + '</b></summary>' +
     legendItems(shown).map(x => '<span class="it"><i class="sq" style="background:' + x.c + '"></i>' + esc(x.t) + '</span>').join('') +
     '<br><span class="it"><i class="ln"></i>' + esc(T('ck_solid')) + '</span><span class="it"><i class="ln d"></i>' + esc(T('ck_dash')) + '</span>' +
@@ -1597,7 +1624,7 @@ function worldZoomAdjust(kk){
 }
 function renderWorldKey(units){
   const solo = units.filter(u => u.solo);
-  const wasOpen = $('#keyWorld details') ? $('#keyWorld details').open : window.innerWidth > 700;
+  const wasOpen = $('#keyWorld details') ? $('#keyWorld details').open : false;
   $('#keyWorld').innerHTML = '<details' + (wasOpen ? ' open' : '') + '><summary><b>' + esc(T('wd_foreign')) + ' (' + solo.length + ')</b></summary>' +
     (solo.length ? legendItems(solo.map(u => u.node)).map(x => '<span class="it"><i class="sq" style="background:' + x.c + '"></i>' + esc(x.t) + '</span>').join('') : '<span>' + esc(T('wd_none')) + '</span>') +
     '<br><span class="it"><i class="sq" style="background:#f2d9a6"></i>' + esc(T('wd_nan')) + '</span><span class="it"><i class="sq" style="background:#e6dccb"></i>' + esc(T('wd_th')) + '</span>' +
@@ -2120,7 +2147,8 @@ function exportJson(){
   $('#jCopy').onclick = () => { navigator.clipboard.writeText(txt).then(() => toast(T('copied')), () => { $('#jx').select(); toast(T('pressCopy')); }); };
   $('#jDl').onclick = () => saveFile(fileBase() + '.json', new Blob([txt], {type:'application/json'}));
 }
-async function importData(obj, quiet, overwrite){
+async function importData(obj, quiet, overwrite, sys){
+  const W8 = fn => sys ? (wq = wq.then(fn).catch(onWriteErr)) : write(fn);
   let projs = [];
   if (obj && Array.isArray(obj.projects)) projs = obj.projects;
   else if (obj && Array.isArray(obj.nodes)) projs = [obj];
@@ -2131,27 +2159,27 @@ async function importData(obj, quiet, overwrite){
     let pid = okId(p.id) ? p.id : newId('p');
     if (!overwrite && S.projects.some(x => x.id === pid)) pid = newId('p');
     firstId = firstId || pid;
-    await write(() => STORE.set(pPath(pid), {name:p.name || p.name_en || T('importedProj'), name_en:p.name_en || '', desc:p.desc || '', created:p.created || Date.now()}));
+    await W8(() => STORE.set(pPath(pid), {name:p.name || p.name_en || T('importedProj'), name_en:p.name_en || '', desc:p.desc || '', created:p.created || Date.now()}));
     const idmap = {};
     for (const n of (p.nodes || [])){
       if (!TYPES[n.type]) continue;
       const id = okId(n.id) ? n.id : newId('n'); idmap[n.id] = id;
-      await write(() => STORE.set(nPath(pid, id), nodeBody(n)));
+      await W8(() => STORE.set(nPath(pid, id), nodeBody(n)));
     }
     for (const l of (p.links || [])){
       const s = idmap[l.s], t = idmap[l.t]; if (!s || !t) continue;
       const id = okId(l.id) ? l.id : newId('l');
-      await write(() => STORE.set(lPath(pid, id), linkBody(Object.assign({}, l, {s, t}))));
+      await W8(() => STORE.set(lPath(pid, id), linkBody(Object.assign({}, l, {s, t}))));
     }
   }
   if (!quiet) toast(T('imported', projs.length));
   if (firstId && S.loaded){ S.pid = null; openProject(firstId); renderProjSel(firstId); }
 }
 const SEED_KEY = 'nannetwork-v3-seed';
-async function importFromUrl(url, quiet){
+async function importFromUrl(url, quiet, sys){
   try {
     const r = await fetch(url, {cache:'no-store'}); if (!r.ok) throw 0;
-    const j = await r.json(); await importData(j, quiet);
+    const j = await r.json(); await importData(j, quiet, false, sys);
     try { if (j.seedVersion) localStorage.setItem(SEED_KEY, j.seedVersion); } catch(e){}
   }
   catch(e){ if (!quiet) toast(T('seedFail')); }
@@ -2163,7 +2191,7 @@ async function refreshSeed(){
     const j = await r.json(); let cur = null;
     try { cur = localStorage.getItem(SEED_KEY); } catch(e){}
     if (!j.seedVersion || j.seedVersion === cur) return;
-    await importData(j, true, true);
+    await importData(j, true, true, true);
     try { localStorage.setItem(SEED_KEY, j.seedVersion); } catch(e){}
     toast(T('seedUpdated'));
   } catch(e){}
@@ -2765,6 +2793,7 @@ function bindUI(){
   $('#minW').oninput = e => { S.minW = +e.target.value; $('#minWv').textContent = S.minW; renderGraph(); };
   $('#sizeBy').onchange = e => { S.sizeBy = e.target.value; renderGraph(); };
   $('#autoLayout').onclick = async () => {
+    if (!S.canWrite){ unlockDialog(); return; }
     const fixed = S.nodes.filter(n => typeof n.a === 'number');
     if (!fixed.length){ toast(T('autoAlready')); return; }
     for (const n of fixed) await saveNode(Object.assign({}, n, {a:null}));
@@ -2779,6 +2808,7 @@ function bindUI(){
   $('#colorMode').onchange = e => { S.colorMode = e.target.value; try { localStorage.setItem('nannetwork-v3-color', S.colorMode); } catch(_){} renderGraph(); };
   $('#invBtn').onclick = () => { S.invOnly = !S.invOnly; CKEY = ''; MKEY = ''; applyNodeFilter(); renderAll(); };
   $('#invPplBtn').onclick = () => { S.showInvitees = !S.showInvitees; CKEY = ''; MKEY = ''; applyNodeFilter(); renderAll(); };
+  $('#lockBtn').onclick = () => S.canWrite ? lockEditing() : unlockDialog();
   $('#seedFb').onclick = () => importFromUrl('data.json');
   $('#presBtn').onclick = () => PRES ? presStop() : presStart();
   $('#snapBtn').onclick = saveSnapshot;
