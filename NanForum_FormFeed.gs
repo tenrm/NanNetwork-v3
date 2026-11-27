@@ -24,7 +24,7 @@ const CFG = {
   N_FUTURE: 3,    // หน่วยงานที่อยากทำงานด้วยในอนาคต
   N_DATA: 3,      // ข้อมูลที่ต้องการ (มีช่อง "เพิ่มเติม")
   CONTACT: 'tenrmsci@gmail.com',
-  MAP_URL: 'https://tenrm.github.io/NanNetwork-v2/',
+  MAP_URL: 'https://tenrm.github.io/NanNetwork-v3/',
   CACHE_SEC: 20
 };
 
@@ -233,27 +233,40 @@ function buildFeed_() {
 
   const vals = rs.getDataRange().getValues();
   const head = vals.shift().map(h => clean_(h));
-  const col = {};
-  head.forEach((h, i) => { col[h] = i; });
-  const get = (row, title) => (title in col) ? row[col[title]] : '';
-  const secByLabel = {}; SECTORS.forEach(s => { secByLabel[s[1]] = s[0]; });
-  const otByLabel = {}; OTYPES.forEach(o => { otByLabel[o[1]] = o[0]; });
+  // match columns by the Thai part of the question title, so edits such as adding English
+  // ("ชื่อหน่วยงานของท่าน / Organization Name") do not break the feed
+  const hk = head.map(normKey_);
+  const colCache = {};
+  const colOf = title => {
+    if (title in colCache) return colCache[title];
+    const k = normKey_(title);
+    let i = head.indexOf(title);
+    if (i < 0) i = hk.indexOf(k);
+    if (i < 0) i = hk.findIndex(h => h.indexOf(k) === 0);
+    return (colCache[title] = i);
+  };
+  const get = (row, title) => { const i = colOf(title); return i >= 0 ? row[i] : ''; };
+  // choices: match by the Thai label contained in the answer (choices may carry English too)
+  const sectorsOf = v => { const a = normKey_(v); return SECTORS.filter(s => a.indexOf(normKey_(s[1])) >= 0).map(s => s[0]); };
+  const otypeOf = v => { const a = normKey_(v); const o = OTYPES.find(o => a.indexOf(normKey_(o[1])) === 0); return o ? o[0] : ''; };
+  out.diag = { rows: vals.length, orgColumn: colOf(Q.ORG) >= 0, skippedNoOrg: 0, hidden: 0 };
 
   vals.forEach(row => {
     const ts = row[0];
-    if (ts === '' || ts == null || hidden[tsKey_(ts)]) return;
+    if (ts === '' || ts == null) return;
+    if (hidden[tsKey_(ts)]) { out.diag.hidden++; return; }
     const org = canon(get(row, Q.ORG));
-    if (!org) return;
+    if (!org) { out.diag.skippedNoOrg++; return; }
     const consent = String(get(row, Q.CONSENT)).indexOf('ยินยอม') >= 0;
-    const sectors = String(get(row, Q.SECT)).split(/,\s*/).map(clean_)
-      .map(l => secByLabel[l]).filter(Boolean);
+    const sectors = sectorsOf(get(row, Q.SECT));
     const otLabel = clean_(get(row, Q.OTYPE));
+    const ot = otypeOf(otLabel);
     const r = {
       id: shortHash_(tsKey_(ts) + '|' + org),
       time: (ts instanceof Date) ? ts.toISOString() : String(ts),
       org: org,
-      otype: otByLabel[otLabel] || '',
-      otypeText: otByLabel[otLabel] ? '' : otLabel,
+      otype: ot,
+      otypeText: ot ? '' : otLabel,
       sectors: sectors,
       name: consent ? clean_(get(row, Q.NAME)) : '',
       partners: [], future: [], data: []
