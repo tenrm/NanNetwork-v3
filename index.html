@@ -449,7 +449,7 @@ const I18N = {
   sectorsLbl:['ด้าน (เลือกได้หลายด้าน)','Sectors (multi-select)'], otypeLbl:['ประเภทหน่วยงาน','Organisation type'], levelLbl:['ระดับการทำงาน','Level'], areaLbl:['พื้นที่','Area'], statusLbl:['สถานะการยืนยัน','Verification status'], evidLbl:['หลักฐาน (รหัส/ลิงก์)','Evidence (ID / link)'],
   noSector:['ไม่ระบุด้าน','No sector'], ck_title:['สี = ประเภทหน่วยงาน · วงประ = ด้าน','Colour = organisation type · dotted outline = sector'],
   ck_solid:['ยืนยันแล้ว','confirmed'], ck_dash:['รอยืนยัน','pending'], ck_wish:['อยากร่วมงาน','wants to work with'], ck_data:['ต้องการข้อมูลจาก','needs data from'],
-  fd_chip:['แบบสอบถาม','Survey'], fd_n:['{0} คำตอบ','{0} responses'], fd_new:['มีคำตอบใหม่ {0} รายการ','{0} new response(s)'], fd_err:['ดึงข้อมูลแบบสอบถามไม่สำเร็จ (ลองใหม่อัตโนมัติ)','Could not load survey feed (retrying)'],
+  fd_chip:['แบบสอบถาม','Survey'], fd_lost:['อ่านไม่ได้ {0}','{0} unreadable'], fd_lostT:['มีคำตอบในชีตที่อ่านไม่ได้ (ไม่มีชื่อหน่วยงาน หรือหัวคอลัมน์ไม่ตรง) — ตรวจชีตคำตอบ/Apps Script','Some sheet rows could not be read (no organisation or headers changed) — check the response sheet / Apps Script'], fd_n:['{0} คำตอบ','{0} responses'], fd_new:['มีคำตอบใหม่ {0} รายการ','{0} new response(s)'], fd_err:['ดึงข้อมูลแบบสอบถามไม่สำเร็จ (ลองใหม่อัตโนมัติ)','Could not load survey feed (retrying)'],
   fd_title:['ตอบแบบสอบถามเครือข่าย','Answer the network survey'], fd_open:['เปิดแบบสอบถาม','Open the survey'], fd_scan:['สแกน QR เพื่อตอบแบบสอบถาม','Scan to answer the survey'], fd_close:['ปิด','Close'],
   fd_proj:['น่านฟอรั่ม – เครือข่ายน่าน (สืบค้น + แบบสอบถามสด)','Nan Forum – Nan network (research + live survey)'], fd_desc:['สร้างอัตโนมัติจากแบบสอบถาม · {0} คำตอบ · ข้อมูลที่ผู้ตอบรายงานเอง · แก้ไขในหน้านี้จะถูกเขียนทับเมื่อมีคำตอบใหม่','Built automatically from the survey · {0} responses · self-reported · edits here are overwritten by new responses'],
   fd_resp:['ผู้ตอบแบบสอบถาม','Survey respondent'], fd_basedesc:[' · รวมข้อมูล "{0}" (เส้นประ = รอยืนยัน)',' · includes the researched network from "{0}" (dashed = pending)'], fd_mentioned:['ถูกระบุโดย: {0}','Named by: {0}'], fd_respondent:['ตอบแบบสอบถาม {0} ครั้ง','Answered the survey {0} time(s)'],
@@ -1969,7 +1969,7 @@ const FEED = (() => {
   try { const q = new URLSearchParams(location.search).get('feed'); if (q && /^https:\/\//.test(q)) c.url = q; } catch(e){}
   return c.url ? c : null;
 })();
-let feedLast = null, feedCount = -1, feedFormUrl = '';
+let feedLast = null, feedCount = -1, feedFormUrl = '', feedDiag = null;
 const HASH0 = location.hash;
 const fKey = s => String(s || '').normalize('NFC').toLowerCase().replace(/[\s​.,;:()\[\]{}"'“”‘’\-–—_\/\\|ฯ]+/g, '');
 const fHash = s => { let h = 2166136261; for (const ch of s){ h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
@@ -2115,15 +2115,17 @@ function renderFeedChip(err){
   c.style.display = '';
   c.className = 'pill' + (err ? ' err' : '');
   const t = feedLast ? new Date(feedLast).toLocaleTimeString(LANG === 'en' ? 'en-GB' : 'th-TH', {hour:'2-digit', minute:'2-digit', second:'2-digit'}) : '';
-  c.textContent = '📝 ' + T('fd_chip') + (feedCount >= 0 ? ' · ' + T('fd_n', feedCount) : '') + (t ? ' · ' + t : '');
-  c.title = err ? T('fd_err') : T('fd_title');
+  const lost = feedDiag && !err ? Math.max(0, (feedDiag.rows || 0) - (feedDiag.hidden || 0) - Math.max(0, feedCount)) : 0;
+  if (lost) c.className += ' err';
+  c.textContent = (lost ? '⚠️ ' : '📝 ') + T('fd_chip') + (feedCount >= 0 ? ' · ' + T('fd_n', feedCount) : '') + (lost ? ' · ' + T('fd_lost', lost) : '') + (t ? ' · ' + t : '');
+  c.title = err ? T('fd_err') : lost ? T('fd_lostT') : T('fd_title');
 }
 async function pollFeed(){
   try {
     const r = await fetch(FEED.url, {cache:'no-store'}); if (!r.ok) throw new Error('HTTP ' + r.status);
     const feed = await r.json(); if (!feed || !Array.isArray(feed.responses)) throw new Error('bad feed');
     feedFormUrl = FEED.formUrl || feed.formUrl || '';
-    const prev = feedCount; feedCount = feed.count != null ? feed.count : feed.responses.length;
+    const prev = feedCount; feedCount = feed.count != null ? feed.count : feed.responses.length; feedDiag = feed.diag || null;
     await syncFeed(feed);
     if (prev < 0 && (HASH0 === '#p-' + FEED.projectId || !HASH0) && S.pid !== FEED.projectId){ openProject(FEED.projectId); renderProjSel(FEED.projectId); }
     feedLast = Date.now(); renderFeedChip(false);
