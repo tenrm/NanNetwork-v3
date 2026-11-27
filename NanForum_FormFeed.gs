@@ -302,6 +302,16 @@ function tsKey_(v) {
   return clean_(v);
 }
 
+/** (รันครั้งเดียว) ข้อความหลังส่งฟอร์ม: ชวนดูแผนภาพเครือข่ายสด — Run → setConfirmation */
+function setConfirmation() {
+  const f = FormApp.openById(PropertiesService.getScriptProperties().getProperty('FORM_ID'));
+  const url = CFG.MAP_URL + '#p-nan-forum-2569';
+  f.setConfirmationMessage('ขอบคุณที่ร่วมตอบ — ดูเครือข่ายน่านแบบสด ๆ ได้ที่ ' + url +
+    ' (พิมพ์ชื่อหน่วยงานของท่านในช่องค้นหา หรือเปิด ' + CFG.MAP_URL + '?q=ชื่อหน่วยงาน#p-nan-forum-2569)\n' +
+    'Thank you — see the live Nan network map at ' + url);
+  Logger.log('ตั้งข้อความหลังส่งฟอร์มแล้ว: ' + url);
+}
+
 /** ทดสอบ feed จาก editor: Run → testFeed แล้วดู Execution log */
 function testFeed() {
   Logger.log(JSON.stringify(buildFeed_(), null, 2).slice(0, 8000));
