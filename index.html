@@ -197,9 +197,11 @@ body.present #presBar{display:block}
 body.present #toast{font-size:20px;padding:12px 22px;bottom:auto;top:18px}
 #presBtn{background:#facc15;border-color:#eab308;color:#1f1a0f;font-weight:700}
 #presBtn:hover{background:#fde047}
-#presHome{display:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;background:#facc15;border:2px solid #eab308;color:#1f1a0f;font:inherit;font-size:17px;font-weight:700;padding:11px 22px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.18);cursor:pointer;white-space:nowrap}
-#presHome:active{background:#fde047}
-body.present #presHome{display:block}
+#presAct{display:none;position:fixed;right:16px;bottom:16px;z-index:50;gap:10px;align-items:center}
+#presAct button{background:#facc15;border:2px solid #eab308;color:#1f1a0f;font:inherit;font-size:17px;font-weight:700;padding:11px 20px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.18);cursor:pointer;white-space:nowrap}
+#presAct #presExp{background:#fff;border-color:#d6cfc2}
+#presAct button:active{filter:brightness(1.06)}
+body.present #presAct{display:flex}
 @media (max-width:700px){
   body.present #presBar{width:150px;padding:8px;top:56px;right:8px}
   body.present #presBar .pt{font-size:12px}
@@ -207,7 +209,8 @@ body.present #presHome{display:block}
   body.present #presBar .pq svg{width:110px;height:110px}
   body.present #presBar .ps{font-size:11px}
   body.present .ckey{display:none !important}
-  #presHome{font-size:16px;padding:12px 20px;bottom:14px}
+  #presAct{right:10px;bottom:10px;gap:6px}
+  #presAct button{font-size:14px;padding:10px 14px}
 }
 .linkhit{fill:none;stroke:transparent;stroke-width:14;cursor:pointer}
 footer{display:none}
@@ -386,7 +389,7 @@ footer{display:none}
     <div class="empty" id="empty"><div id="emptyBox"></div></div>
     <div id="tip"></div>
     <div id="presBar"></div>
-    <button id="presHome" data-t="presHome"></button>
+    <div id="presAct"><button id="presExp" data-t="presExp"></button><button id="presHome" data-t="presHome"></button></div>
     <div id="qrOv"><div class="box"><h3 id="qrT"></h3><div id="qrS" style="color:var(--muted);margin-bottom:8px"></div><div id="qrImg"></div><div><a id="qrA" target="_blank" rel="noopener"></a></div><button class="btn" id="qrX" style="margin-top:12px"></button></div></div>
   </section>
 
@@ -441,7 +444,7 @@ const I18N = {
   lk_unlockBtn:['🔒 แก้ไข','🔒 Edit'], lk_lockBtn:['🔓 ล็อก','🔓 Lock'], lk_unlockTT:['ใส่รหัสผ่านเพื่อเพิ่มโปรเจค/แก้ไขข้อมูล','Enter the password to add projects / edit'], lk_lockTT:['ล็อกการแก้ไขในเบราว์เซอร์นี้','Lock editing in this browser'],
   lk_title:['เข้าสู่โหมดแก้ไข','Unlock editing'], lk_hint:['ใส่รหัสผ่านเพื่อเพิ่มโปรเจค แก้ไขข้อมูล ตรวจสอบ/รวมหน่วยงาน หรือบันทึก snapshot (จำไว้ในเบราว์เซอร์นี้จนกว่าจะกด 🔓 ล็อก)','Enter the password to add projects, edit, review/merge or save snapshots (remembered in this browser until you lock it)'],
   lk_ph:['รหัสผ่าน','Password'], lk_go:['ปลดล็อก','Unlock'], lk_bad:['รหัสผ่านไม่ถูกต้อง','Wrong password'], lk_ok:['เข้าสู่โหมดแก้ไขแล้ว','Editing unlocked'], lk_locked:['ล็อกการแก้ไขแล้ว','Editing locked'], lk_https:['ต้องเปิดผ่าน https','Needs https'],
-  presBtn:['🖥 นำเสนอ','🖥 Present'], presHome:['🏠 กลับหน้าหลัก','🏠 Back to main page'], presTT:['โหมดนำเสนอวันงาน: เต็มจอ สลับมุมมองทุก 30 วินาที แสดง QR และหน่วยงานที่เพิ่งตอบ (Esc เพื่อออก)','Event mode: full screen, rotates views every 30 s, shows the QR and newly answering organisations (Esc to exit)'],
+  presBtn:['🖥 นำเสนอ','🖥 Present'], presHome:['🏠 กลับหน้าหลัก','🏠 Back to main page'], presExp:['📷 Export screen (.png)','📷 Export screen (.png)'], presTT:['โหมดนำเสนอวันงาน: เต็มจอ สลับมุมมองทุก 30 วินาที แสดง QR และหน่วยงานที่เพิ่งตอบ (Esc เพื่อออก)','Event mode: full screen, rotates views every 30 s, shows the QR and newly answering organisations (Esc to exit)'],
   pr_resp:['คำตอบ · {0} หน่วยงานในแผนภาพ','responses · {0} organisations shown'], pr_orgs:['หน่วยงานในแผนภาพ','organisations shown'], pr_scan:['สแกนเพื่อร่วมตอบแบบสอบถาม','Scan to answer the survey'],
   fd_newFrom:['มีคำตอบใหม่จาก {0}','New response from {0}'],
   sn_btn:['📸 บันทึกสถานะเครือข่าย','📸 Save network snapshot'], sn_sub:['เก็บภาพรวม ณ ตอนนี้ไว้เทียบภายหลัง','keep this moment for later comparison'], sn_label:['ตั้งชื่อ snapshot','Snapshot name'], sn_default:['สถานะ ณ {0}','Snapshot {0}'], sn_saved:['บันทึก snapshot แล้ว','Snapshot saved'], sn_del:['ลบ snapshot ที่เลือก','Delete selected snapshot'],
@@ -2309,6 +2312,7 @@ async function loadFeedBase(){
     const j = await loadDataJson(); if (!j) throw new Error('no data.json');
     const p = FEED.baseProject === '@forumBase' ? j.forumBase : (j.projects || []).find(x => x.id === FEED.baseProject);
     feedBase = p ? {nodes:p.nodes || [], links:p.links || [], name:p.name || ''} : {nodes:[], links:[], name:''};
+    feedBase.alias = {}; Object.entries(j.feedAliases || {}).forEach(([k, v]) => { feedBase.alias[fKey(k)] = v; });
   } catch(e){ console.warn('feed base', e); }
   return feedBase;
 }
@@ -2339,7 +2343,9 @@ function feedToGraph(feed, baseData){
   amb.forEach(k => delete idx[k]);
   // --- survey ---
   const org = {};           // key -> {name, otype, sectors[], resp:0, by:Set, kw:Set, base:id|null}
+  const AL = B.alias || {};
   const touch = name => {
+    name = AL[fKey(name)] || name;   // spelling variants -> one organisation (data.json › feedAliases)
     let k = fKey(name); if (!k) return null;
     const b = idx[k] || idx[fKey(String(name).replace(/\([^)]*\)/g, ''))] || null;
     if (b) k = '#' + b;
@@ -2895,6 +2901,7 @@ function bindUI(){
   $('#seedFb').onclick = () => importFromUrl('data.json');
   $('#presBtn').onclick = () => PRES ? presStop() : presStart();
   $('#presHome').onclick = presStop;
+  $('#presExp').onclick = exportPng;
   $('#snapBtn').onclick = saveSnapshot;
   $('#cmpBtn').onclick = compareDialog;
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && PRES) presStop(); });
